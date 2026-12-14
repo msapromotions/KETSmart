@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KET Smart</title>
+<meta name="claude:search" content="A phone-style app for the Cambridge A2 Key (KET) exam. A home screen and bottom tabs lead to Reading, Writing, Listening and Speaking; each part has its own screen with a training video that plays in place, the task type, what it tests, an exam tip and links to free practice websites. Watched videos get a tick. Similar to an exam revision app or study guide.">
+<meta property="og:title" content="KET Smart">
+<meta property="og:description" content="Training videos, exam tips and free practice for every part of the Cambridge A2 Key (KET) exam.">
+<meta property="og:image" content="thumbnail.png">
+<link rel="apple-touch-icon" href="thumbnail.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@500;600&family=Noto+Sans+Arabic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#111318);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#1c1f26,#eceef2);--soft:light-dark(#5d6472,#a9b0bd);--red:light-dark(#d62b2b,#ff6b6b);--blue:light-dark(#1f5fbf,#7fb0ff);--line:light-dark(#e1e4ea,#2c3039);--tip:light-dark(#fff4d6,#3a3320);--ok:light-dark(#2e9d5b,#5fd08c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;min-height:56px}
+.bar h1{margin:0;font:800 20px/1.2 Inter,sans-serif;flex:1}
+.bar button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:22px;cursor:pointer}
+.bar button[hidden]{display:none}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+</style>
+<header class="bar"><button id="back" aria-label="Back" hidden>‹</button><h1 id="title">KET Smart</h1></header>
+<main id="view"><p>Loading…</p></main>
+
+<style>
+.hero{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line)}
+.hero h2{margin:0 0 4px;font:800 26px/1.15 Inter,sans-serif}
+.hero p{margin:0;color:var(--soft)}
+.prog{height:10px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{border:0;border-radius:20px;padding:16px;text-align:left;color:#fff;cursor:pointer;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font:800 22px/1.1 Inter,sans-serif}
+.tile span{font-size:14px;opacity:.92}
+.tile:focus-visible,.row:focus-visible,.nav button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.facts{margin-top:14px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:6px 16px}
+.facts div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.facts div:last-child{border:0}
+.facts small{color:var(--soft);text-align:right}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;text-decoration:none;margin-top:14px;color:var(--blue)}
+</style>
+
+<style>
+.ph{border-radius:20px;padding:16px;color:#fff;margin-bottom:12px}
+.ph h2{margin:0;font:800 26px/1.1 Inter,sans-serif}
+.ph p{margin:4px 0 0;opacity:.92;font-size:15px}
+.row{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;text-align:left;cursor:pointer;min-height:72px}
+.row .n{flex:none;width:48px;height:48px;border-radius:14px;color:#fff;display:grid;place-items:center;font:800 20px Inter,sans-serif}
+.row .tx{flex:1}
+.row .tx b{display:block;font-size:17px}
+.row .tx small{color:var(--soft)}
+.row .ck{flex:none;font-size:20px;color:var(--ok)}
+</style>
+
+<style>
+.vid{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer}
+.vid img,.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vid button{position:absolute;inset:0;border:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.7));color:#fff;display:flex;align-items:flex-end;gap:12px;padding:14px;cursor:pointer;width:100%;text-align:left;font-weight:700}
+.vid button i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-style:normal;font-size:22px}
+.type{display:inline-block;margin:14px 0 4px;padding:4px 12px;border-radius:99px;color:#fff;font-weight:700;font-size:14px}
+.pt h2{margin:4px 0 8px;font:800 24px/1.2 Inter,sans-serif}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.box h3{margin:0 0 4px;font-size:13px;color:var(--soft);font-weight:700}
+.box p{margin:0}
+.box.tip{background:var(--tip);border-color:transparent}
+.links a{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-top:1px solid var(--line);text-decoration:none;font-weight:600}
+.links a:first-of-type{border-top:0}
+.box.full{margin-top:14px;background:light-dark(#e6efff,#1b2a4a);border:2px solid light-dark(#1f5fbf,#7fb0ff)}
+.box.full h3{color:light-dark(#1f5fbf,#a9c8ff);font-size:16px;font-weight:800}
+.box.full .links a,.box.full a{border-top-color:light-dark(#c3d5f5,#2e4470)}.box.full .note{font-size:13px;color:var(--soft);margin-top:6px}
+.box.full a span:first-child{padding-right:8px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pn button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.pn button:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer}
+.nav button span{font-size:20px;line-height:1}
+.nav button[aria-current=page]{color:var(--red)}
+.nav button{font-size:11px;white-space:nowrap}.nav .tabimg{width:22px;height:22px;display:block}
+.bot{--navy:#00196b;--pink:#ff013d;display:flex;flex-direction:column;gap:10px}
+.bot .bh{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:18px;padding:12px 14px}
+.bot .bh img{width:48px;height:48px;flex:none}
+.bot .bh b{display:block;font-size:17px}.bot .bh small{opacity:.85;font-size:13px}
+.bot .bh>div:nth-child(2){min-width:0}
+.bot .lang{flex:none;margin-inline-start:auto;display:flex;background:rgba(255,255,255,.15);border-radius:99px;padding:3px}
+.bot .lang button{border:0;background:none;color:#fff;font-weight:700;font-size:13px;min-height:34px;min-width:44px;border-radius:99px;cursor:pointer}
+.bot .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.bot .log{display:flex;flex-direction:column;gap:8px}
+.bot .msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45}
+.bot .msg.b{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.bot .msg.u{background:var(--navy);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.bot [dir=rtl].msg.b{border-top-left-radius:16px;border-top-right-radius:4px;align-self:flex-start}
+.bot .msg ul{margin:6px 0 0;padding-inline-start:20px}
+.bot .msg a.act{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;background:#e8ebf6;color:var(--navy)}
+.bot .msg a.act.wa{background:#25a244;color:#fff}
+.bot .chips{display:flex;flex-wrap:wrap;gap:8px}
+.bot .chips button{border:1px solid var(--navy);background:light-dark(#e8ebf6,#1b2a4a);color:light-dark(#00196b,#cfd9ff);border-radius:99px;padding:8px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.bot form{display:flex;gap:8px;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0}
+.bot input{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
+.bot form button{min-height:46px;min-width:64px;border:0;border-radius:14px;background:var(--pink);color:#fff;font-weight:700;cursor:pointer}
+.bot .disc{font-size:12px;color:var(--soft);text-align:center}
+</style>
+<style>
+.ad{--navy:#00196b;--pink:#ff013d;margin-top:16px;border-radius:20px;overflow:hidden;background:#fff;color:#031665;border:1px solid #d5d9ea;box-shadow:0 6px 20px rgba(0,25,107,.15)}
+.ad .top{background:var(--navy);color:#fff;padding:16px 16px 0;position:relative}
+.ad .tag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px}
+.ad .lg{display:flex;align-items:center;gap:12px;padding-right:44px}
+.ad .lg img{flex:none;width:64px;height:64px}
+.ad .lg span{font-family:Montserrat,Inter,sans-serif;color:#fff;font-weight:600;font-size:21px;line-height:1.02;letter-spacing:.01em}
+.ad .lg small{display:block;font-weight:500;font-size:11.5px;letter-spacing:.42em;margin-top:5px}
+.ad .band{background:var(--pink);color:#fff;margin:14px -16px 0;padding:12px 16px}
+.ad h3{margin:0;font:800 24px/1.15 Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.ad .sub{padding:12px 16px 14px;margin:0;font-size:18px;font-weight:700;color:#fff;background:var(--navy)}
+.ad ul{list-style:none;margin:0;padding:14px 16px 4px;display:grid;gap:6px;font-size:15px}
+.ad li{display:flex;gap:10px}
+.ad li b{flex:none;width:22px;text-align:center}
+.ad .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 12px}
+.ad .cta a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px}
+.ad .cta .wa{background:#25a244;color:#fff}.ad .cta .call{background:var(--pink);color:#fff}
+.ad .cta .ghost{background:#e8ebf6;color:var(--navy)}
+.ad .foot{padding:0 16px 14px;font-size:14px;font-weight:700;color:var(--navy)}
+.ad .bi{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ad .bi>div{padding:0 12px;min-width:0}
+.ad .bi>div+div{border-left:1px solid rgba(0,25,107,.15)}
+.ad [lang=ar]{direction:rtl;text-align:right;font-family:"Noto Sans Arabic",Tahoma,sans-serif}
+.ad .band .bi>div+div,.ad .sub.bi>div+div{border-left-color:rgba(255,255,255,.35)}
+.ad .band{padding:12px 4px}.ad .band h3{font-size:17px;line-height:1.2}.ad .band [lang=ar] h3{font-size:18px;line-height:1.5}
+.ad .sub{padding:10px 4px 12px}.ad .sub div{font-size:16px}
+.ad .bi ul{padding:12px 0 4px;gap:8px;font-size:13.5px;line-height:1.35}
+.ad .bi li b{width:16px;font-size:13px}
+.ad .bi .cta{grid-template-columns:1fr;padding:8px 0 12px;gap:7px}
+.ad .bi .cta a{min-height:42px;font-size:14px}
+.ad .foot{text-align:center}
+.ad .cta.one{grid-template-columns:1fr 1fr;padding:12px 16px 12px;gap:8px;border-top:1px solid rgba(0,25,107,.15)}
+.ad .cta.one a{min-height:44px;font-size:13px;gap:4px;white-space:nowrap;padding:0 6px}
+.ad .cta.one [lang=ar]{display:inline;direction:rtl}
+.ad.mini .bi{flex:1;padding:0}.ad.mini .bi>div{padding:0 8px}
+.ad.mini .bi span{display:block}
+.ad.mini{display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;border-left:6px solid var(--pink)}
+.ad.mini img{flex:none;width:56px;height:56px}
+.ad.mini span{flex:1;font-size:14px;color:#3a4680}.ad.mini b{display:block;font-size:15px;color:var(--navy)}
+.ad.mini .go{flex:none;font-size:24px;color:var(--pink)}
+.ad.mini i{font-style:normal;font-size:11px;font-weight:700;color:var(--pink);text-transform:uppercase}
+</style>
+<nav class="nav" id="nav" aria-label="Sections"></nav>
+
+<script>
+{
+const E = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = {
+  cam:['Cambridge official sample tests','https://www.cambridgeenglish.org/exams-and-tests/key/preparation/'],
+  teRW:['test-english.com full test','https://test-english.com/exams/a2-key/a2-key-exam1-reading-writing/'],
+  sevRW:['7ESL practice tests','https://7esl.com/exams/cambridge/ket/reading-writing/'],
+  wi:['Write & Improve – Beginner (free feedback)','https://writeandimprove.com/workbooks#/wi-workbooks/7485eb41-a047-4d23-ae25-5afb7387eba9'],
+};
+const P = [
+ {id:'reading', name:'Reading', icon:'📖', col:'#d62b2b', time:'Reading & Writing paper: 1 hour', w:'Parts 1–5 · 1 mark per question', parts:[
+  {n:1,q:'6 questions',ty:'Multiple choice',vid:'reading1',d:'Read six short real-world texts – notices, signs, messages, emails – and choose the sentence (A, B or C) that means the same.',t:'your ability to understand the main message of short texts.',tip:'The right answer uses different words. An option with the same words as the text is often a trap.',p:[['English Revealed – Part 1 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_1/three_option_multiple_choice_1.php'],['Flo-Joe Part 1','https://www.flo-joe.co.uk/keyenglishtest/ket-reading-writing-part-1-practice-test.htm'],['ExamEnglish – Part 1 practice','https://www.examenglish.com/KET/KEY_reading_part1.html']]},
+  {n:2,q:'7 questions',ty:'Multiple matching',vid:'reading2',d:'Read three short texts on the same topic and decide which text (A, B or C) answers each of seven questions.',t:'your ability to read for specific information and detailed understanding.',tip:'Read the questions first. One text says it – check the other two don\'t. Letters can repeat.',p:[['English Revealed – Part 2 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_2/three_option_multiple_matching_1.php'],L.teRW,['ExamEnglish – Part 2 practice','https://www.examenglish.com/KET/KET_reading_part2_2020.htm']]},
+  {n:3,q:'5 questions',ty:'Multiple choice',vid:'reading3',d:'Read one longer text, such as an article or interview, and answer five questions with three options each.',t:'your ability to understand the detail and the main ideas of a longer text.',tip:'The questions follow the order of the text. The last one may be about the whole text.',p:[['English Revealed – Part 3 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_4/three_option_multiple_choice_questions_1.php'],L.sevRW,['ExamEnglish – Part 3 practice','https://www.examenglish.com/KET/KET_reading_part3_2020.html']]},
+  {n:4,q:'6 questions',ty:'Multiple-choice cloze',vid:'reading4',d:'Read a short factual text with six gaps and choose the right word (A, B or C) for each gap.',t:'your vocabulary: words that go together, small words after the gap, and words with similar meanings.',tip:'Look after the gap: interested IN · make A MISTAKE · give UP.',p:[['English Revealed – Part 4 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_5/multiple_choice_cloze_1.php'],L.teRW,['ExamEnglish – Part 4 practice','https://www.examenglish.com/KET/KET_reading_part4_2020.htm']]},
+  {n:5,q:'6 questions',ty:'Open cloze',vid:'reading5',d:'Complete six gaps in an email (sometimes with a reply) by writing ONE word in each gap.',t:'your grammar: articles, prepositions, pronouns, helping verbs and linking words.',tip:'First decide what kind of word is missing. Spelling must be correct.',p:[['English Revealed – Part 5 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_7/open_cloze_1.php'],L.sevRW,['ExamEnglish – Part 5 practice','https://www.examenglish.com/KET/KET_reading_part5_2020.htm']]},
+ ]},
+ {id:'writing', name:'Writing', icon:'✏️', col:'#7a3fc4', time:'part of the 1-hour Reading & Writing paper', w:'Each part: 15 marks · Content, Organisation, Language', parts:[
+  {n:6,q:'1 question · 15 marks',ty:'Email or note',vid:'writing6',d:'Write an email or note of 25 words or more (aim for 30–50), answering all three points in the task.',t:'your ability to communicate a short message: greeting, all three points, connectors and an ending.',tip:'Plan one sentence for each point. Use and · but · because · so · then.',p:[['English Revealed – Part 6 practice','https://www.englishrevealed.co.uk/KET/Reading_and_Writing_Part_6/guided_writing_6.php'],L.wi,['ExamEnglish – Part 6 practice','https://www.examenglish.com/KET/KEY_writing_part1.html']]},
+  {n:7,q:'1 question · 15 marks',ty:'Picture story',vid:'writing7',d:'Write a story of 35 words or more about three pictures (aim for 50–80), telling all three in the past.',t:'your ability to tell a story clearly, in order, with past tenses and linking words.',tip:'Aim higher: past continuous, past perfect, present perfect, extreme adjectives and B1 words.',p:[['Cambridge story-writing plan (PDF)','https://www.cambridgeenglish.org/Images/595575-a2-key-for-schools-writing-self-access-plan.pdf'],L.wi,['ExamEnglish – Part 7 practice','https://www.examenglish.com/KET/KEY_writing_part2.html']]},
+ ]},
+ {id:'listening', name:'Listening', icon:'🎧', col:'#1f6fbf', time:'30 minutes (including 6 minutes\' transfer time)', w:'You hear every recording twice · 1 mark per question', parts:[
+  {n:1,q:'5 questions',ty:'Multiple choice (pictures)',vid:'listening1',d:'Listen to five short conversations and choose the right picture (A, B or C) for each question.',t:'your ability to identify key information such as times, prices, things and places.',tip:'You usually hear all three pictures. Listen for the change: but · actually · no, wait.',p:[['test-english.com Part 1','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/'],['ExamEnglish – Part 1 practice','https://www.examenglish.com/KET/ket_listening_part1.htm']]},
+  {n:2,q:'5 questions',ty:'Gap fill',vid:'listening2',d:'Listen to one person and complete a page of notes with a word, number, date or time.',t:'your ability to pick out and write down specific information.',tip:'Predict each gap before you listen. Names are spelled – write every letter.',p:[['test-english.com Part 2','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/2/'],['ExamEnglish – Part 2 practice','https://www.examenglish.com/KET/ket_listening_part5.htm']]},
+  {n:3,q:'5 questions',ty:'Multiple choice',vid:'listening3',d:'Listen to a longer conversation and answer five questions with three options each.',t:'your ability to understand key information, feelings and opinions.',tip:'The questions follow the conversation. "I thought … but actually …" – the answer comes after the change.',p:[['test-english.com Part 3','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/3/'],['ExamEnglish – Part 3 practice','https://www.examenglish.com/KET/KET_listening_part3.htm']]},
+  {n:4,q:'5 questions',ty:'Multiple choice',vid:'listening4',d:'Listen to five short monologues or conversations and answer one question about each.',t:'your ability to understand the main idea, message, gist or topic.',tip:'Think about the whole recording – not one word. Listen for clue words: menu, platform, receipt.',p:[['test-english.com Part 4','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/4/'],['ExamEnglish – Part 4 practice','https://www.examenglish.com/KET/A2_KEY_listening_part4.htm']]},
+  {n:5,q:'5 questions',ty:'Matching',vid:'listening5',d:'Listen to a longer conversation and match five people (or days) to eight options, A–H.',t:'your ability to follow a conversation and pick out key information.',tip:'Mentioned ≠ chosen. Wait for the final choice and cross out each letter you use.',p:[['test-english.com Part 5','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/5/'],L.cam,['ExamEnglish – Part 5 practice','https://www.examenglish.com/KET/KET_listening_part2.htm']]},
+ ]},
+ {id:'speaking', name:'Speaking', icon:'💬', col:'#0f7c7a', time:'8–10 minutes per pair of candidates', w:'Two examiners · you are marked on your own performance', parts:[
+  {n:1,q:'3–4 minutes',ty:'Interview',vid:'speaking1',d:'Answer the examiner\'s questions about yourself, then about everyday topics. The last question asks for a longer answer.',t:'your ability to give factual and personal information.',tip:'Answer + Reason + Extra. Try a perfect tense: I\'ve been … · I\'ve just …',p:[['7ESL speaking tests','https://7esl.com/exams/cambridge/ket/speaking/']]},
+  {n:2,q:'5–6 minutes',ty:'Discussion',vid:'speaking2',d:'Talk with your partner about five pictures – what you like and don\'t like, and why – then answer the examiner\'s questions.',t:'your ability to talk about likes and dislikes, give reasons and keep a conversation going.',tip:'Talk to your partner, not the examiner. Ask "What about you?" and use extreme adjectives.',p:[['Examiner comments on a real test (PDF)','https://www.cambridgeenglish.org/Images/603193-sthefhany-and-fayza-a2-key-for-schools.pdf'],L.cam]},
+ ]},
+];
+const ALL = P.flatMap(pp => pp.parts.map(x => ({pp, x, key:`${pp.id}-${x.n}`})));
+
+// watched ticks: one viewer's convenience only
+let seen = {};
+try { seen = JSON.parse(localStorage.getItem('ketSeen') || '{}') || {}; } catch (e) { seen = {}; }
+const mark = k => { seen[k] = 1; try { localStorage.setItem('ketSeen', JSON.stringify(seen)); } catch (e) {} };
+
+const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
+const TABS = [['home','🏠','Home'], ...P.map(pp => [pp.id, pp.icon, pp.name]), ['ask','<img src="cla_circle.png" alt="" class="tabimg">','Ask CLA']];
+
+const AD = {wa:'https://wa.me/27713446266?text=' + encodeURIComponent('Hello, I would like to know more about your English courses in Cape Town.\nمرحبًا، أود معرفة المزيد عن دورات اللغة الإنجليزية في كيب تاون.'),
+  waAr:'https://wa.me/27713446266?text=' + encodeURIComponent('مرحبًا، أود معرفة المزيد عن دورات اللغة الإنجليزية في كيب تاون.'),
+  tel:'tel:+27713446266', mail:'mailto:office@capelanguage.co.za?subject=' + encodeURIComponent('English courses'), web:'https://www.capelanguage.co.za/'};
+const adFull = () => `<aside class="ad" aria-label="Advertisement: Cape Language Academy">
+  <div class="top"><span class="tag">Ad · إعلان</span><div class="lg"><img src="cla_circle.png" alt=""><span>CAPE<br>LANGUAGE<small>ACADEMY</small></span></div>
+    <div class="band bi"><div><h3>Need extra help with English?</h3></div><div lang="ar"><h3>هل تحتاج إلى مساعدة إضافية في اللغة الإنجليزية؟</h3></div></div></div>
+  <div class="sub bi"><div>Study in Cape Town.</div><div lang="ar">ادرس في كيب تاون.</div></div>
+  <div class="bi">
+   <div><ul><li><b>🎓</b>Exam preparation for Cambridge English, IELTS and TOEFL</li>
+    <li><b>📅</b>Courses of 4, 8, 12, 24 or 36 weeks – standard or intensive</li>
+    <li><b>📍</b>81 Church Street, Cape Town City Centre</li></ul></div>
+   <div lang="ar"><ul><li><b>🎓</b>التحضير لامتحانات كامبريدج للغة الإنجليزية و IELTS و TOEFL</li>
+    <li><b>📅</b>دورات مدتها 4 أو 8 أو 12 أو 24 أو 36 أسبوعًا – عادية أو مكثفة</li>
+    <li><b>📍</b>81 شارع تشيرش، وسط مدينة كيب تاون</li></ul></div>
+  </div>
+  <div class="cta one"><a class="wa" href="${AD.wa}">💬 WhatsApp · <span lang="ar">واتساب</span></a><a class="call" href="${AD.tel}">📞 Call · <span lang="ar">اتصل</span></a>
+   <a class="ghost" href="${AD.mail}">✉️ Email · <span lang="ar">البريد</span></a><a class="ghost" href="${AD.web}">🌐 Website · <span lang="ar">الموقع</span></a></div>
+  <div class="foot">www.capelanguage.co.za</div></aside>`;
+const adMini = () => `<a class="ad mini" href="${AD.wa}" aria-label="Advertisement: Cape Language Academy, WhatsApp"><img src="cla_circle.png" alt="">
+  <div class="bi"><div><i>Ad</i><b>Need extra help with English?</b><span>Study in Cape Town</span></div>
+  <div lang="ar"><i>إعلان</i><b>هل تحتاج إلى مساعدة في الإنجليزية؟</b><span>ادرس في كيب تاون</span></div></div><span class="go" aria-hidden="true">›</span></a>`;
+const FULL = [
+  ['7ESL – 10 full tests: Reading & Writing, Listening, Speaking','https://7esl.com/exams/cambridge/ket/'],
+  ['test-english.com – full Exam 1: Reading & Writing','https://test-english.com/exams/a2-key/a2-key-exam1-reading-writing/'],
+  ['test-english.com – full Exam 1: Listening','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/'],
+  ['ExamEnglish – full Reading & Writing test','https://www.examenglish.com/KET/KET_reading_and_writing_test2.html'],
+];
+function home() {
+  const done = ALL.filter(a => seen[a.key]).length;
+  return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise online.</p>
+    <div class="prog" aria-label="${done} of ${ALL.length} parts watched"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
+    <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts watched</p></section>
+  <div class="tiles">${P.map(pp => `<button class="tile" style="background:${pp.col}" data-go="${pp.id}"><b>${pp.icon} ${E(pp.name)}</b><span>${pp.parts.length} parts · ${E(pp.time.split(' (')[0])}</span></button>`).join('')}</div>
+  <div class="facts">
+    <div><b>Reading &amp; Writing</b><small>1 hour · 50% of marks</small></div>
+    <div><b>Listening</b><small>30 minutes · 25%</small></div>
+    <div><b>Speaking</b><small>8–10 minutes per pair · 25%</small></div>
+  </div>
+  <div class="box links full"><h3>📝 Full KET practice exams</h3>${FULL.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
+  ${adFull()}`;
+}
+function paper(pp) {
+  return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
+  ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
+    <span class="n" style="background:${pp.col}">${x.n}</span>
+    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}</small></span>
+    <span class="ck" aria-label="${seen[k] ? 'watched' : ''}">${seen[k] ? '✓' : '›'}</span></button>`; }).join('')}
+  ${adFull()}`;
+}
+function part(i) {
+  const {pp, x, key} = ALL[i];
+  const prev = ALL[i - 1], next = ALL[i + 1];
+  return `<div class="vid" id="vid" data-v="${E(x.vid)}" data-at="${x.at || 0}" data-k="${key}">
+      <img src="posters/${E(x.vid)}.jpg" alt="">
+      <button type="button"><i>▶</i>Watch the video${x.at ? ' – starts at Part 2' : ''}</button></div>
+    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} · ${E(x.q)}</span><h2>Part ${x.n}: ${E(x.ty)}</h2></div>
+    <div class="box"><h3>What you do</h3><p>${E(x.d)}</p></div>
+    <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
+    <div class="box tip"><h3>Exam tip</h3><p>${E(x.tip)}</p></div>
+    <div class="box links"><h3>Practise online</h3>${x.p.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
+    ${adMini()}
+    <div class="pn"><button data-go="${prev ? prev.key : ''}" ${prev ? '' : 'disabled'}>‹ ${prev ? E(prev.pp.name + ' ' + prev.x.n) : 'Previous'}</button>
+      <button data-go="${next ? next.key : ''}" ${next ? '' : 'disabled'}>${next ? E(next.pp.name + ' ' + next.x.n) : 'Next'} ›</button></div>`;
+}
+
+// ---------- Ask CLA: an FAQ bot. Answers come only from facts on capelanguage.co.za ----------
+const CT = {wa:AD.wa, tel:AD.tel, mail:AD.mail, web:AD.web};
+// q: the student's own question; when given, it goes into the WhatsApp message and the email
+const acts = (l, q) => {
+  const msg = q ? (l === 'ar' ? 'مرحبًا، لدي سؤال: ' : 'Hello, I have a question: ') + q : '';
+  const wa = q ? 'https://wa.me/27713446266?text=' + encodeURIComponent(msg) : CT.wa;
+  const mail = q ? 'mailto:office@capelanguage.co.za?subject=' + encodeURIComponent('Question from KET Smart') + '&body=' + encodeURIComponent(msg) : CT.mail;
+  return l === 'ar'
+    ? `<br><a class="act wa" href="${E(wa)}">💬 واتساب</a><a class="act" href="${CT.tel}">📞 اتصل</a><a class="act" href="${E(mail)}">✉️ البريد</a>`
+    : `<br><a class="act wa" href="${E(wa)}">💬 WhatsApp</a><a class="act" href="${CT.tel}">📞 Call</a><a class="act" href="${E(mail)}">✉️ Email</a>`;
+};
+const FAQ = [
+ {k:['course','courses','offer','teach','study','class','classes','دورات','دورة','تقدمون','تدرس'],
+  en:['What courses do you offer?','We offer:<ul><li>General English</li><li>Beginner English</li><li>Comprehensive English for all levels</li><li>Business English</li><li>Exam preparation: IELTS, TOEFL and Cambridge English exams</li><li>Proofreading</li></ul>'],
+  ar:['ما الدورات التي تقدمونها؟','نقدم:<ul><li>اللغة الإنجليزية العامة</li><li>اللغة الإنجليزية للمبتدئين</li><li>اللغة الإنجليزية الشاملة لجميع المستويات</li><li>اللغة الإنجليزية للأعمال</li><li>التحضير للامتحانات: IELTS و TOEFL وامتحانات كامبريدج</li><li>تدقيق النصوص</li></ul>']},
+ {k:['ket','a2','key','exam','exams','cambridge','ielts','toefl','test','امتحان','امتحانات','كامبريدج','اختبار'],
+  en:['Do you have KET exam classes?','We prepare students for Cambridge English exams, as well as IELTS and TOEFL. For KET (A2 Key) classes and start dates, please message us and we will tell you what is available.'],
+  ar:['هل لديكم دروس لامتحان KET؟','نُعِدّ الطلاب لامتحانات كامبريدج للغة الإنجليزية، وكذلك IELTS و TOEFL. لمعرفة دروس KET (A2 Key) ومواعيد البدء، يُرجى مراسلتنا وسنخبرك بما هو متاح.'], act:1},
+ {k:['long','weeks','week','length','duration','intensive','lessons','مدة','أسابيع','أسبوع','مكثفة','دروس'],
+  en:['How long are the courses?','You can choose a course of 4, 8, 12, 24 or 36 weeks. Options include English (20 lessons) and Intensive English (30 lessons). IELTS preparation is a 12-week course.'],
+  ar:['ما مدة الدورات؟','يمكنك اختيار دورة مدتها 4 أو 8 أو 12 أو 24 أو 36 أسبوعًا. تشمل الخيارات اللغة الإنجليزية (20 درسًا) واللغة الإنجليزية المكثفة (30 درسًا). أما التحضير لامتحان IELTS فمدته 12 أسبوعًا.']},
+ {k:['beginner','beginners','level','levels','start','basic','مبتدئ','مبتدئين','مستوى','مستويات'],
+  en:['Do you have classes for beginners?','Yes. We have a Beginner English course, and Comprehensive English courses for all levels.'],
+  ar:['هل لديكم دروس للمبتدئين؟','نعم. لدينا دورة اللغة الإنجليزية للمبتدئين، ودورات اللغة الإنجليزية الشاملة لجميع المستويات.']},
+ {k:['where','address','located','location','find','map','street','أين','عنوان','العنوان','موقع','مكان'],
+  en:['Where are you?','We are at <b>81 Church Street, Cape Town City Centre</b>, South Africa.<br><a class="act" href="https://www.google.com/maps/search/?api=1&query=81+Church+Street+Cape+Town">📍 Open in Maps</a>'],
+  ar:['أين تقعون؟','نقع في <b>81 شارع تشيرش، وسط مدينة كيب تاون</b>، جنوب أفريقيا.<br><a class="act" href="https://www.google.com/maps/search/?api=1&query=81+Church+Street+Cape+Town">📍 افتح الخريطة</a>']},
+ {k:['accommodation','stay','host','family','residence','live','housing','airport','pickup','سكن','إقامة','عائلة','مطار','استقبال'],
+  en:['Can you help with accommodation?','Yes. When you register, you can choose to stay with a <b>host family</b> or in a <b>student residence</b>, or no accommodation. Airport pickup is also available as an option.'],
+  ar:['هل تساعدون في السكن؟','نعم. عند التسجيل يمكنك اختيار الإقامة مع <b>عائلة مضيفة</b> أو في <b>سكن طلابي</b>، أو بدون سكن. كما تتوفر خدمة الاستقبال من المطار كخيار إضافي.']},
+ {k:['price','prices','cost','fee','fees','how much','pay','money','سعر','أسعار','تكلفة','رسوم','كم'],
+  en:['How much do the courses cost?','Prices depend on the course and how long you study. Please message us for a quote.'],
+  ar:['كم تكلفة الدورات؟','تعتمد الأسعار على الدورة ومدة الدراسة. يُرجى مراسلتنا لمعرفة السعر.'], act:1},
+ {k:['contact','register','sign','enrol','enroll','apply','book','phone','email','whatsapp','call','تسجيل','سجل','تواصل','هاتف','بريد','واتساب'],
+  en:['How do I sign up or contact you?','Message us on WhatsApp or call <b>+27 71 344 6266</b>, or email <b>office@capelanguage.co.za</b>. You can also visit <a href="'+CT.web+'">capelanguage.co.za</a>.'],
+  ar:['كيف أسجل أو أتواصل معكم؟','راسلنا عبر واتساب أو اتصل على <b dir="ltr">+27 71 344 6266</b>، أو راسلنا على <b>office@capelanguage.co.za</b>. يمكنك أيضًا زيارة <a href="'+CT.web+'">capelanguage.co.za</a>.'], act:1},
+];
+const BT = {
+  en:{hi:'Hi! 👋 I can answer common questions about Cape Language Academy. Tap a question or type your own.', ph:'Type your question…', send:'Send', more:'More questions:',
+      miss:'Sorry, I don\'t have an answer to that. Tap WhatsApp or Email to send your question to the CLA team.', disc:'Automatic answers from Cape Language Academy\'s website. Advertisement.', sub:'Cape Language Academy'},
+  ar:{hi:'مرحبًا! 👋 يمكنني الإجابة عن الأسئلة الشائعة حول أكاديمية كيب للغات. اضغط على سؤال أو اكتب سؤالك.', ph:'اكتب سؤالك…', send:'إرسال', more:'أسئلة أخرى:',
+      miss:'عذرًا، لا تتوفر لدي إجابة عن ذلك. اضغط على واتساب أو البريد لإرسال سؤالك إلى فريق الأكاديمية.', disc:'إجابات تلقائية من موقع أكاديمية كيب للغات. إعلان.', sub:'أكاديمية كيب للغات'}};
+let botLang = 'en', botLog = [];
+const bmsg = (who, html, l) => `<div class="msg ${who}" ${l === 'ar' ? 'dir="rtl" lang="ar"' : ''}>${html}</div>`;
+function ask() {
+  const t = BT[botLang];
+  if (!botLog.length) botLog.push(['b', t.hi, botLang]);
+  const log = botLog.map(([w, h, l]) => w === 'u' ? `<div class="msg u" ${l === 'ar' ? 'dir="rtl"' : ''}>${E(h)}</div>` : bmsg('b', h, l)).join('');
+  return `<section class="bot" ${botLang === 'ar' ? 'lang="ar"' : ''}>
+    <div class="bh"><img src="cla_circle.png" alt=""><div><b>Ask CLA</b><small>${t.sub}</small></div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${botLang === 'en'}">EN</button><button type="button" data-lang="ar" aria-pressed="${botLang === 'ar'}">عربي</button></div></div>
+    <div class="log" id="botlog" aria-live="polite">${log}</div>
+    <div class="chips" ${botLang === 'ar' ? 'dir="rtl"' : ''}>${FAQ.map((f, i) => `<button type="button" data-faq="${i}">${E(f[botLang][0])}</button>`).join('')}</div>
+    <form id="botform" ${botLang === 'ar' ? 'dir="rtl"' : ''}><input id="botq" autocomplete="off" placeholder="${t.ph}" aria-label="${t.ph}"><button>${t.send}</button></form>
+    <p class="disc">${t.disc}</p></section>`;
+}
+function botAnswer(i, asked) {
+  const l = botLang, f = FAQ[i];
+  botLog.push(['u', asked || f[l][0], l]);
+  botLog.push(['b', i < 0 ? BT[l].miss + acts(l, asked) : f[l][1] + (f.act ? acts(l) : ''), l]);
+  view.innerHTML = ask();
+  const lg = document.getElementById('botlog'); lg.lastElementChild.scrollIntoView({block:'nearest'});
+}
+function botMatch(q) {
+  const w = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ');
+  let best = -1, score = 0;
+  FAQ.forEach((f, i) => { const sc = f.k.filter(k => (' ' + w + ' ').includes(k.includes(' ') ? k : ' ' + k + ' ') || (k.length > 4 && w.includes(k))).length; if (sc > score) { score = sc; best = i; } });
+  return best;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'botform') return;
+  e.preventDefault(); const q = document.getElementById('botq').value.trim(); if (!q) return;
+  botAnswer(botMatch(q), q.slice(0, 300));
+});
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-faq]'); if (f) { botAnswer(+f.dataset.faq); return; }
+  const lb = e.target.closest('[data-lang]'); if (lb) { botLang = lb.dataset.lang; botLog = []; view.innerHTML = ask(); }
+});
+
+function render() {
+  const h = (location.hash || '#home').slice(1);
+  const pp = P.find(p => p.id === h), pi = ALL.findIndex(a => a.key === h);
+  let tab = 'home';
+  if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
+  else if (pp) { view.innerHTML = paper(pp); title.textContent = pp.name; tab = pp.id; back.hidden = false; back.dataset.go = 'home'; }
+  else if (h === 'ask') { view.innerHTML = ask(); title.textContent = 'Ask CLA'; tab = 'ask'; back.hidden = false; back.dataset.go = 'home'; }
+  else { view.innerHTML = home(); title.textContent = 'KET Smart'; back.hidden = true; }
+  nav.innerHTML = TABS.map(([id, ic, nm]) => `<button data-go="${id}" ${id === tab ? 'aria-current="page"' : ''}><span>${ic}</span>${E(nm)}</button>`).join('');
+  window.scrollTo(0, 0);
+}
+const go = id => { if (id) location.hash = id; };
+document.addEventListener('click', e => {
+  const v = e.target.closest('#vid');
+  if (v && !v.querySelector('video')) {
+    const el = document.createElement('video');
+    el.controls = true; el.playsInline = true; el.preload = 'auto';
+    el.src = `videos/${v.dataset.v}.mp4#t=${v.dataset.at}`;
+    el.addEventListener('play', () => mark(v.dataset.k), {once: true});
+    v.replaceChildren(el); el.play().catch(() => {});
+    return;
+  }
+  const g = e.target.closest('[data-go]'); if (g && !g.disabled) go(g.dataset.go);
+});
+window.addEventListener('hashchange', render);
+render();
+}
+</script>
+</body>
+</html>
