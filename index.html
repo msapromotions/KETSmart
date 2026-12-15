@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KET Smart</title>
-<meta name="claude:search" content="A phone-style app for the Cambridge A2 Key (KET) exam. A home screen and bottom tabs lead to Reading, Writing, Listening and Speaking; each part has its own screen with a training video that plays in place, the task type, what it tests, an exam tip and links to free practice websites. Watched videos get a tick. Similar to an exam revision app or study guide.">
+<meta name="claude:search" content="A phone-style app for the Cambridge A2 Key (KET) exam. A home screen and bottom tabs lead to Reading, Writing, Listening and Speaking; each part has its own screen with a training video that plays in place, the task type, what it tests, an exam tip and links to free practice websites. A part gets a tick when most of its video is watched or its practice is finished, and the home screen shows each part's score. Similar to an exam revision app or study guide.">
 <meta property="og:title" content="KET Smart">
 <meta property="og:description" content="Training videos, exam tips and free practice for every part of the Cambridge A2 Key (KET) exam.">
 <meta property="og:image" content="thumbnail.png">
@@ -59,6 +59,20 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .row .tx b{display:block;font-size:17px}
 .row .tx small{color:var(--soft)}
 .row .ck{flex:none;font-size:20px;color:var(--ok)}
+.hero .how{margin-top:4px;font-size:13px}
+.vid button small.wp{display:block;font-weight:600;font-size:13px;opacity:.9}
+.sc{margin-top:14px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:14px 16px}
+.sc h3{margin:0;font:800 18px/1.2 Inter,sans-serif}
+.sc h4{margin:12px 0 6px;font-size:14px;color:var(--soft);font-weight:700}
+.sc .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left}
+.chip b{display:flex;align-items:center;gap:6px}
+.chip .cn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff;font:800 15px Inter,sans-serif}
+.chip .tick{color:var(--ok);font-size:18px;font-weight:800}
+.chip small{font-size:12.5px;color:var(--soft);font-weight:600;line-height:1.25}
+.chip.done{border-color:var(--ok);background:light-dark(#e3f6ea,#17321f)}
+.chip.done small{color:var(--ink)}
+.chip:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 </style>
 
 <style>
@@ -221,16 +235,23 @@ const P = [
 ];
 const ALL = P.flatMap(pp => pp.parts.map(x => ({pp, x, key:`${pp.id}-${x.n}`})));
 
-// watched ticks: one viewer's convenience only
-let seen = {};
-try { seen = JSON.parse(localStorage.getItem('ketSeen') || '{}') || {}; } catch (e) { seen = {}; }
-const mark = k => { seen[k] = 1; try { localStorage.setItem('ketSeen', JSON.stringify(seen)); } catch (e) {} };
+// How much of each video was really played, on this device only.
+// The video is cut into 5-second slices; a slice counts once it has been played (skipping ahead does not count).
+// Old 'ketSeen' ticks were set as soon as Play was pressed, so they are no longer read.
+const SLICE = 5, WATCH_MIN = 0.8;
+let watch = {};
+try { watch = JSON.parse(localStorage.getItem('ketWatch') || '{}') || {}; } catch (e) { watch = {}; }
+const saveWatch = () => { try { localStorage.setItem('ketWatch', JSON.stringify(watch)); } catch (e) {} };
+const watched = k => { const w = watch[k]; return w && w.s ? w.s.split('').filter(c => c === '1').length / w.s.length : 0; };
 // best practice score per part, on this device only
 const PR = window.KET_PRACTICE || {};
 let best = {};
 try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
 const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
 const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
+// A part is done when most of its video was watched, or its practice was finished at least once
+const vidDone = k => watched(k) >= WATCH_MIN, pracDone = k => !!PR[k] && k in best;
+const isDone = k => vidDone(k) || pracDone(k);
 
 const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
 const TABS = [['home','🏠','Home'], ...P.map(pp => [pp.id, pp.icon, pp.name]), ['ask','<img src="cla_circle.png" alt="" class="tabimg">','Ask CLA']];
@@ -263,10 +284,12 @@ const FULL = [
   ['ExamEnglish – full Reading & Writing test','https://www.examenglish.com/KET/KET_reading_and_writing_test2.html'],
 ];
 function home() {
-  const done = ALL.filter(a => seen[a.key]).length;
-  return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise online.</p>
-    <div class="prog" aria-label="${done} of ${ALL.length} parts watched"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
-    <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts watched</p></section>
+  const done = ALL.filter(a => isDone(a.key)).length;
+  return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise.</p>
+    <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
+    <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
+    <p class="how">A part gets a ✓ when you watch most of its video or finish its practice.</p></section>
+  ${scores()}
   <div class="tiles">${P.map(pp => `<button class="tile" style="background:${pp.col}" data-go="${pp.id}"><b>${pp.icon} ${E(pp.name)}</b><span>${pp.parts.length} parts · ${E(pp.time.split(' (')[0])}</span></button>`).join('')}</div>
   <div class="facts">
     <div><b>Reading &amp; Writing</b><small>1 hour · 50% of marks</small></div>
@@ -276,12 +299,22 @@ function home() {
   <div class="box links full"><h3>📝 Full KET practice exams</h3>${FULL.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
   ${adFull()}`;
 }
+// Home: one chip per part with its tick, practice score or how much of the video was watched
+function chip(pp, x) {
+  const k = `${pp.id}-${x.n}`, d = isDone(k), w = Math.round(watched(k) * 100);
+  const sc = pracDone(k) ? `${best[k]}/${PR[k].items.length}` : '';
+  const sub = sc ? `Score ${sc}` : w ? `Video ${w}%` : PR[k] ? 'Not tried' : 'Not watched';
+  return `<button class="chip${d ? ' done' : ''}" data-go="${k}" aria-label="${E(pp.name)} Part ${x.n}: ${d ? 'done' : 'not done yet'}, ${sub}">
+    <b><span class="cn" style="background:${pp.col}">${x.n}</span>${d ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</b><small>${sub}</small></button>`;
+}
+const scores = () => `<section class="sc"><h3>Your parts</h3>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
+  <div class="chips">${pp.parts.map(x => chip(pp, x)).join('')}</div></div>`).join('')}</section>`;
 function paper(pp) {
   return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
   ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
     <span class="n" style="background:${pp.col}">${x.n}</span>
     <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${PR[k] && k in best ? ` · Practice ${best[k]}/${PR[k].items.length}` : ''}</small></span>
-    <span class="ck" aria-label="${seen[k] ? 'watched' : ''}">${seen[k] ? '✓' : '›'}</span></button>`; }).join('')}
+    <span class="ck" aria-label="${isDone(k) ? 'done' : ''}">${isDone(k) ? '✓' : '›'}</span></button>`; }).join('')}
   ${adFull()}`;
 }
 function part(i) {
@@ -289,7 +322,7 @@ function part(i) {
   const prev = ALL[i - 1], next = ALL[i + 1];
   return `<div class="vid" id="vid" data-v="${E(x.vid)}" data-at="${x.at || 0}" data-k="${key}">
       <img src="posters/${E(x.vid)}.jpg" alt="">
-      <button type="button"><i>▶</i>Watch the video${x.at ? ' – starts at Part 2' : ''}</button></div>
+      <button type="button"><i>▶</i><span>Watch the video${x.at ? ' – starts at Part 2' : ''}${vidDone(key) ? '<small class="wp">✓ Watched</small>' : watched(key) ? `<small class="wp">${Math.round(watched(key) * 100)}% watched</small>` : ''}</span></button></div>
     <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} · ${E(x.q)}</span><h2>Part ${x.n}: ${E(x.ty)}</h2></div>
     <div class="box"><h3>What you do</h3><p>${E(x.d)}</p></div>
     <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
@@ -446,6 +479,25 @@ function render() {
   nav.innerHTML = TABS.map(([id, ic, nm]) => `<button data-go="${id}" ${id === tab ? 'aria-current="page"' : ''}><span>${ic}</span>${E(nm)}</button>`).join('');
   window.scrollTo(0, 0);
 }
+// Fill a 5-second slice only while the video plays normally; a jump (seek) fills nothing
+function trackWatch(el, k, at) {
+  let last = null;
+  const reset = () => { last = null; };
+  el.addEventListener('seeking', reset); el.addEventListener('pause', reset); el.addEventListener('waiting', reset);
+  el.addEventListener('timeupdate', () => {
+    const t = el.currentTime, len = el.duration - at;
+    if (!(len > 0) || el.seeking || el.paused) { last = null; return; }
+    if (last !== null && t > last && t - last < 2 * Math.max(1, el.playbackRate)) {
+      const n = Math.ceil(len / SLICE);
+      let s = (watch[k] && watch[k].s && watch[k].s.length === n) ? watch[k].s : '0'.repeat(n);
+      const from = Math.max(0, Math.floor((last - at) / SLICE)), to = Math.min(n - 1, Math.floor((t - at) / SLICE));
+      let changed = false;
+      for (let b = from; b <= to; b++) if (s[b] !== '1') { s = s.slice(0, b) + '1' + s.slice(b + 1); changed = true; }
+      if (changed) { watch[k] = {s}; saveWatch(); }
+    }
+    last = t;
+  });
+}
 const go = id => { if (id) location.hash = id; };
 document.addEventListener('click', e => {
   const v = e.target.closest('#vid');
@@ -453,7 +505,7 @@ document.addEventListener('click', e => {
     const el = document.createElement('video');
     el.controls = true; el.playsInline = true; el.preload = 'auto';
     el.src = `videos/${v.dataset.v}.mp4#t=${v.dataset.at}`;
-    el.addEventListener('play', () => mark(v.dataset.k), {once: true});
+    trackWatch(el, v.dataset.k, +v.dataset.at || 0);
     v.replaceChildren(el); el.play().catch(() => {});
     return;
   }
