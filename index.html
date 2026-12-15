@@ -196,6 +196,43 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .qz .score{margin-top:16px;border-radius:16px;padding:16px;text-align:center;background:var(--card);border:2px solid var(--ok)}
 .qz .score b{display:block;font:800 30px/1.1 Inter,sans-serif}
 .qz .score p{margin:4px 0 0;color:var(--soft)}
+.wbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px 16px;background:#7a3fc4;color:#fff;font-weight:800;font-size:17px;text-align:left;cursor:pointer;min-height:64px}
+.wbtn small{display:block;font-weight:600;font-size:13px;opacity:.9}
+.wbtn .go{margin-inline-start:auto;font-size:24px}
+.tasks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tasks button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.tasks button[aria-current=true]{background:#7a3fc4;border-color:#7a3fc4;color:#fff}
+.prompt ul{margin:8px 0 0;padding-inline-start:22px}.prompt li{margin:2px 0}
+.prompt .inst{font-weight:700;margin-top:8px}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pics figure{margin:0;background:light-dark(#f4effc,#2a2238);border:1px solid var(--line);border-radius:14px;padding:10px 4px 6px;text-align:center}
+.pics .em{font-size:34px;line-height:1.25;letter-spacing:2px}
+.pics figcaption{font-size:12px;color:var(--soft);font-weight:700}
+.words{font-size:14px;color:var(--soft);margin-top:8px}
+.wr textarea{width:100%;min-height:190px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;font-size:17px;line-height:1.5;resize:vertical;margin-top:12px}
+.wr textarea:focus-visible{outline:3px solid #7a3fc4;outline-offset:1px}
+.wc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px}
+.wc b{font-size:20px}
+.wc .meter{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.wc .meter i{display:block;height:100%;background:var(--red);transition:width .2s}
+.wc[data-s=ok] .meter i{background:var(--ok)}.wc[data-s=long] .meter i{background:#e0a100}
+.wc .st{color:var(--soft)}
+.cl h3{margin:12px 0 2px;font-size:13px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cl h3:first-of-type{margin-top:4px}
+.cl label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.cl input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
+.cl .au{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
+.cl .au.on{background:var(--ok);border-color:var(--ok)}
+.cl small{display:block;color:var(--soft);font-size:13px}
+.cl .bonus{color:light-dark(#7a3fc4,#c8a8ff)}
+.cl .sum{margin-top:8px;font-weight:700}
+.model{display:none}.model.open{display:block}
+.model p{white-space:pre-line;margin:0;font-size:17px}
+.model mark{background:light-dark(#efe3ff,#3d2b5c);color:inherit;border-radius:4px;padding:0 2px}
+.model ul{margin:10px 0 0;padding-inline-start:20px;font-size:15px}
+.wact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.wact button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.wact .pri{background:#7a3fc4;border-color:#7a3fc4;color:#fff}
 </style>
 <nav class="nav" id="nav" aria-label="Sections"></nav>
 
@@ -249,8 +286,11 @@ let best = {};
 try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
 const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
 const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
-// A part is done when most of its video was watched, or its practice was finished at least once
-const vidDone = k => watched(k) >= WATCH_MIN, pracDone = k => !!PR[k] && k in best;
+// practice sets for a part: set 1 is saved under the part key, set 2 under key + '-2'
+const SETS = key => [key, key + '-2'].filter(k => PR[k]);
+const quizHash = (key, n) => `${key}-quiz${n > 1 ? n : ''}`;
+// A part is done when most of its video was watched, or any of its practice sets was finished at least once
+const vidDone = k => watched(k) >= WATCH_MIN, pracDone = k => SETS(k).some(s => s in best);
 const isDone = k => vidDone(k) || pracDone(k);
 
 const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
@@ -283,6 +323,7 @@ const FULL = [
   ['test-english.com – full Exam 1: Listening','https://test-english.com/exams/a2-key/a2-key-exam-1-listening/'],
   ['ExamEnglish – full Reading & Writing test','https://www.examenglish.com/KET/KET_reading_and_writing_test2.html'],
 ];
+const wBtn = n => `<button class="wbtn" data-go="w${n}-1"><span style="font-size:26px">✍️</span><span>Write Part ${n} here<small>${n === 6 ? 'Email or note' : 'Picture story'} · word counter · checklist · model answers</small></span><span class="go">›</span></button>`;
 function home() {
   const done = ALL.filter(a => isDone(a.key)).length;
   return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise.</p>
@@ -302,7 +343,9 @@ function home() {
 // Home: one chip per part with its tick, practice score or how much of the video was watched
 function chip(pp, x) {
   const k = `${pp.id}-${x.n}`, d = isDone(k), w = Math.round(watched(k) * 100);
-  const sc = pracDone(k) ? `${best[k]}/${PR[k].items.length}` : '';
+  // with two practice sets, show the better one (by percentage)
+  const top = SETS(k).filter(s => s in best).sort((a, b) => best[b] / PR[b].items.length - best[a] / PR[a].items.length)[0];
+  const sc = top ? `${best[top]}/${PR[top].items.length}` : '';
   const sub = sc ? `Score ${sc}` : w ? `Video ${w}%` : PR[k] ? 'Not tried' : 'Not watched';
   return `<button class="chip${d ? ' done' : ''}" data-go="${k}" aria-label="${E(pp.name)} Part ${x.n}: ${d ? 'done' : 'not done yet'}, ${sub}">
     <b><span class="cn" style="background:${pp.col}">${x.n}</span>${d ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</b><small>${sub}</small></button>`;
@@ -313,8 +356,9 @@ function paper(pp) {
   return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
   ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
     <span class="n" style="background:${pp.col}">${x.n}</span>
-    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${PR[k] && k in best ? ` · Practice ${best[k]}/${PR[k].items.length}` : ''}</small></span>
+    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${SETS(k).filter(s => s in best).map(s => ` · ${SETS(k).length > 1 ? 'Set ' + (SETS(k).indexOf(s) + 1) : 'Practice'} ${best[s]}/${PR[s].items.length}`).join('')}</small></span>
     <span class="ck" aria-label="${isDone(k) ? 'done' : ''}">${isDone(k) ? '✓' : '›'}</span></button>`; }).join('')}
+  ${pp.id === 'writing' ? wBtn(6) + wBtn(7) : ''}
   ${adFull()}`;
 }
 function part(i) {
@@ -325,9 +369,10 @@ function part(i) {
       <button type="button"><i>▶</i><span>Watch the video${x.at ? ' – starts at Part 2' : ''}${vidDone(key) ? '<small class="wp">✓ Watched</small>' : watched(key) ? `<small class="wp">${Math.round(watched(key) * 100)}% watched</small>` : ''}</span></button></div>
     <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} · ${E(x.q)}</span><h2>Part ${x.n}: ${E(x.ty)}</h2></div>
     <div class="box"><h3>What you do</h3><p>${E(x.d)}</p></div>
+    ${pp.id === 'writing' ? wBtn(x.n) : ''}
     <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
     <div class="box tip"><h3>Exam tip</h3><p>${E(x.tip)}</p></div>
-    ${PR[key] ? `<button class="go-q" style="background:${pp.col}" data-go="${key}-quiz"><span>✍️</span><span><b>Practise here – ${PR[key].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(key)}</small></span><span class="ar" aria-hidden="true">›</span></button>` : ''}
+    ${SETS(key).map((sk, n) => `<button class="go-q" style="background:${pp.col}" data-go="${quizHash(key, n + 1)}"><span>✍️</span><span><b>${SETS(key).length > 1 ? `Practice set ${n + 1}` : 'Practise here'} – ${PR[sk].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(sk)}</small></span><span class="ar" aria-hidden="true">›</span></button>`).join('')}
     <div class="box links"><h3>Practise online</h3>${x.p.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
     ${adMini()}
     <div class="pn"><button data-go="${prev ? prev.key : ''}" ${prev ? '' : 'disabled'}>‹ ${prev ? E(prev.pp.name + ' ' + prev.x.n) : 'Previous'}</button>
@@ -338,10 +383,10 @@ function part(i) {
 const LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const para = s => s.split(/\n\s*\n/).map(t => `<p>${E(t).replace(/\n/g, '<br>').replace(/\[(\d+)\]/g, '<span class="gap">($1)</span>')}</p>`).join('');
 const txt = (t, sign) => `<div class="txt${sign ? ' sign' : ''}">${t.h ? `<h3>${E(t.h)}</h3>` : ''}${para(t.b)}</div>`;
-function quiz(i) {
-  const {pp, x, key} = ALL[i], Q = PR[key];
-  return `<section class="qz" id="qz" data-k="${key}">
-    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice</span><h2>${E(x.ty)}</h2></div>
+function quiz(i, n) {
+  const {pp, x, key} = ALL[i], sk = SETS(key)[n - 1], Q = PR[sk];
+  return `<section class="qz" id="qz" data-k="${sk}" data-p="${key}">
+    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice${SETS(key).length > 1 ? ' set ' + n : ''}</span><h2>${E(x.ty)}</h2></div>
     <div class="box tip"><h3>Instructions</h3><p>${E(Q.inst)}</p></div>
     ${(Q.texts || []).map(t => txt(t)).join('')}
     ${Q.items.map((it, j) => `${it.text ? txt(it.text, 1) : ''}<fieldset data-q="${j}">
@@ -374,18 +419,116 @@ function check(box) {
     if (ok) sc++;
   });
   saveBest(key, sc);
-  const n = Q.items.length, i = ALL.findIndex(a => a.key === key);
+  const n = Q.items.length, pk = box.dataset.p, i = ALL.findIndex(a => a.key === pk);
   const msg = sc === n ? 'Perfect! 🎉' : sc >= n * 0.6 ? 'Good work – read the explanations for the ones you missed.' : 'Keep going – read each explanation, then try again.';
   box.querySelector('#chk').remove();
   const res = box.querySelector('#res');
   res.innerHTML = `<div class="score" role="status"><b>${sc} / ${n}</b><p>${msg}</p><p>${E(bestTxt(key))}</p></div>
-    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${key}">Back to Part ${ALL[i].x.n}</button></div>`;
+    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${pk}">Back to Part ${ALL[i].x.n}</button></div>`;
   res.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#chk')) { check(document.getElementById('qz')); return; }
   if (e.target.closest('[data-retry]')) { render(); }
 });
+// ---------- Writing practice (Parts 6 and 7): task, live word count, checklist, model answer ----------
+// Tasks and model answers are written for this app in the style of the exam; they are not official Cambridge papers.
+const WT = {
+ 6:{min:25, lo:30, hi:50, kind:'email or note', tasks:[
+  {s:'You want to go to the cinema with your English friend, Sam, on Saturday.', i:'Write an email to Sam.', pts:['invite Sam to the cinema','say which film you want to see','say where you can meet'],
+   m:'Hi Sam,\nWould you like to come to the cinema with me on Saturday? I want to see the new film about space because everyone says it\'s great. Let\'s meet outside the shopping centre at 3 o\'clock.\nSee you soon,\nLina',
+   why:['Each point has its own sentence: invite → film → where to meet.','"because" gives a reason, and "Let\'s" makes a friendly suggestion.','It opens with "Hi Sam," and closes with "See you soon," and a name.']},
+  {s:'You borrowed a book from your classmate, Alex, but you lost it.', i:'Write a note to Alex.', pts:['say sorry','explain what happened','say what you will do'],
+   m:'Dear Alex,\nI\'m really sorry, but I lost your science book. I think I left it on the bus on Tuesday because I was very tired. I will buy you a new one this weekend.\nBen',
+   why:['All three points are clear: sorry → what happened → what I will do.','Past simple for what happened (left, was), "will" for the future.','A note can end with just your name.']},
+  {s:'Your cousin, Jo, is coming to stay with you next weekend.', i:'Write an email to Jo.', pts:['say what you can do together','tell Jo what to bring','say what time you will meet Jo at the station'],
+   m:'Hi Jo,\nI can\'t wait to see you next weekend! We can go swimming on Saturday and then watch a film. Bring your swimming things and a warm jacket because it\'s cold here. I\'ll meet you at the station at 6 pm.\nLove,\nMaria',
+   why:['"and then", "because" connect the ideas.','The answer to "what to bring" gives a reason too.','The time (6 pm) answers the last point exactly.']},
+ ]},
+ 7:{min:35, lo:50, hi:80, kind:'story', tasks:[
+  {t:'The picnic', pics:[['👨‍👩‍👦🧺☀️','1'],['🌧️⛈️😮','2'],['🏠🥪😄','3']], w:'picnic · park · rain · wet · run home · living room',
+   m:'Last Sunday, Tom and his parents went to the park for a picnic. The sun was shining and they were eating sandwiches on the grass. Suddenly, it started to rain very hard and everyone got wet. They ran back home quickly. In the end, they had their picnic on the living room floor and laughed a lot!',
+   why:['It tells all three pictures in order.','Time words: Last Sunday · Suddenly · In the end.','Past continuous (was shining, were eating) and past simple (went, started, ran).']},
+  {t:'The broken window', pics:[['👧👦⚽','1'],['💥🪟😱','2'],['👴⚽🙂','3']], w:'kick · ball · break · window · neighbour · say sorry',
+   m:'One afternoon, Sara and her brother were playing football in the garden. Sara kicked the ball too hard and it broke the neighbour\'s window. They were really scared, so they knocked on his door and said sorry. Mr Brown wasn\'t angry. He smiled, gave them the ball back and told them to play in the park next time.',
+   why:['Feelings make the story interesting: really scared · wasn\'t angry.','"so" and "and" connect the actions.','Irregular past verbs: broke · said · gave · told.']},
+  {t:'The birthday cake', pics:[['👧🎂🎈','1'],['🐈🎂💥','2'],['🏪🎂🎉','3']], w:'birthday · cake · cat · jump · fall · shop · buy',
+   m:'Yesterday was Dad\'s birthday, so Mia made a big chocolate cake. She put it on the kitchen table and went to get the balloons. While she was in the garden, her cat jumped on the table and the cake fell on the floor! Mia was very upset. Then she ran to the shop and bought a new cake. Dad loved it!',
+   why:['"While she was…" joins two actions at the same time – a strong A2 structure.','Then · so · and move the story forward.','A short ending sentence (Dad loved it!) finishes the story well.']},
+ ]},
+};
+const LINK = ['and','but','because','so','or','then','when','while','after','before','also','first','next','later','finally','suddenly','after that','in the end','one day','last','yesterday'];
+const LINKRE = new RegExp('\\b(' + LINK.slice().sort((a, b) => b.length - a.length).join('|') + ')\\b', 'gi');
+const IRREG = 'was were went had did made saw came got ran took gave told said found left lost put bought broke fell felt thought began ate drank sat stood met knew forgot came wrote rode drove swam won'.split(' ');
+const wcount = s => (s.match(/[A-Za-z0-9'’-]+/g) || []).length;
+let drafts = {};
+try { drafts = JSON.parse(localStorage.getItem('ketDrafts') || '{}') || {}; } catch (e) { drafts = {}; }
+const saveDraft = (k, v) => { drafts[k] = v; try { localStorage.setItem('ketDrafts', JSON.stringify(drafts)); } catch (e) {} };
+
+// automatic checks: each returns true/false from the text; manual ones are ticked by the student
+function autoChecks(n, s) {
+  const txt = s.trim(), words = txt.toLowerCase().match(/[a-z']+/g) || [];
+  const links = new Set((txt.match(LINKRE) || []).map(w => w.toLowerCase()));
+  const sents = txt.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x));
+  const punct = txt.length > 0 && /[.!?,]$|^[A-Z][a-z]+$/.test(txt.split('\n').pop().trim()) && !/(^|\s)i(\s|')/.test(txt) && sents.every(x => !/^[a-z]/.test(x));
+  const c = {len: wcount(txt) >= WT[n].min, links: links.size >= 2, punct};
+  if (n === 6) {
+    c.open = /^(hi|hello|dear|hey)\b/i.test(txt);
+    const lines = txt.split('\n').map(x => x.trim()).filter(Boolean);
+    c.close = lines.length > 1 && (/\b(love|bye|see you|best wishes|thanks|thank you|from|regards|take care|write soon)\b/i.test(lines.slice(-2).join(' ')) || /^[A-Z][a-z]+$/.test(lines[lines.length - 1]));
+  } else {
+    c.past = words.filter(w => (/[a-z]{2,}ed$/.test(w) && w !== 'need') || IRREG.includes(w)).length >= 3;
+    c.cont = /\b(was|were)\s+\w+ing\b/i.test(txt);
+    c.time = ['first','then','next','later','finally','suddenly','after that','in the end','one day','last','yesterday','when','while'].some(w => links.has(w));
+  }
+  return c;
+}
+function checklist(n, tk) {
+  const A = (id, t, sub) => `<label><span class="au" data-a="${id}">✓</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+  const M = (t, sub) => `<label><input type="checkbox"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+  const C = n === 6
+    ? [A('len', `At least ${WT[6].min} words`, 'Checked for you'), ...tk.pts.map((p, j) => M(`Point ${j + 1}: ${E(p)}`)), M('It is to the right person, from me')]
+    : [A('len', `At least ${WT[7].min} words`, 'Checked for you'), M('It is a story about all three pictures', 'Picture 1 · Picture 2 · Picture 3'), A('past', 'Past tenses', 'At least three past verbs – checked for you')];
+  const O = n === 6
+    ? [A('open', 'Opens with a greeting', 'Hi · Hello · Dear …'), A('close', 'Ends with a closing and my name', 'See you · Love · Bye …'), A('links', 'Linking words', 'At least two of: and · but · because · so · then'), A('punct', 'Capital letters and full stops', 'A quick check – read it again too')]
+    : [A('time', 'Time and order words', 'One day · Then · Suddenly · In the end'), A('links', 'Linking words', 'At least two of: and · but · because · so · when'), M('The ideas are in a logical order'), A('punct', 'Capital letters and full stops', 'A quick check – read it again too')];
+  const L2 = [M('I used everyday words I know well'), M('I read it again: the meaning is clear', 'Small mistakes are OK if the reader understands.')];
+  if (n === 7) L2.push(`<label class="bonus"><span class="au" data-a="cont">★</span><span>Aim higher: past continuous<small>was / were + -ing, e.g. "It was raining"</small></span></label>`);
+  return `<div class="box cl" id="cl"><h3>Content</h3>${C.join('')}<h3>Organisation</h3>${O.join('')}<h3>Language</h3>${L2.join('')}<p class="sum" id="sum"></p></div>`;
+}
+function hl(s) { return E(s).replace(LINKRE, '<mark>$1</mark>'); }
+function write(n, ti) {
+  const W = WT[n], tk = W.tasks[ti], k = `w${n}-${ti + 1}`;
+  const prompt = n === 6
+    ? `<p>${E(tk.s)}</p><p class="inst">${E(tk.i)} In your ${tk.i.includes('note') ? 'note' : 'email'}:</p><ul>${tk.pts.map(p => `<li>${E(p)}</li>`).join('')}</ul><p class="inst">Write ${W.min} words or more.</p>`
+    : `<p class="inst" style="margin-top:0">Look at the three pictures. Write the story shown in the pictures.</p>
+       <div class="pics" role="img" aria-label="Three pictures: ${E(tk.t)}">${tk.pics.map(([e, c]) => `<figure><div class="em">${e}</div><figcaption>${c}</figcaption></figure>`).join('')}</div>
+       <p class="inst">Write ${W.min} words or more.</p><p class="words">Words you may need: ${E(tk.w)}</p>`;
+  return `<section class="ph" style="background:#7a3fc4"><h2>✍️ Part ${n}: ${n === 6 ? 'Email or note' : 'Picture story'}</h2><p>Aim for ${W.lo}–${W.hi} words · Content, Organisation, Language</p></section>
+    <div class="tasks" role="group" aria-label="Choose a task">${W.tasks.map((t, j) => `<button data-go="w${n}-${j + 1}" aria-current="${j === ti}">Task ${j + 1}${t.t ? ': ' + E(t.t) : ''}</button>`).join('')}</div>
+    <div class="box prompt"><h3>Your task</h3>${prompt}</div>
+    <div class="wr"><textarea id="wt" aria-label="Your answer" data-k="${k}" data-n="${n}" spellcheck="false" placeholder="${n === 6 ? 'Hi …,' : 'One day, …'}">${E(drafts[k] || '')}</textarea>
+      <div class="wc" id="wc" aria-live="polite"><b id="wn">0</b><span>words</span><span class="meter"><i id="wm"></i></span><span class="st" id="ws"></span></div></div>
+    <div class="box tip"><h3>Before you check</h3><p>${n === 6 ? 'Plan one sentence for each of the three points.' : 'Plan one or two sentences for each picture, in the past.'} Spell-check is off, like in the exam.</p></div>
+    ${checklist(n, tk)}
+    <div class="wact"><button type="button" class="pri" id="showm">Compare with a model</button><button type="button" id="clear">Start again</button></div>
+    <div class="box model" id="model"><h3>Model answer · ${wcount(tk.m)} words</h3><p>${hl(tk.m)}</p><ul>${tk.why.map(w => `<li>${E(w)}</li>`).join('')}</ul></div>
+    <div class="pn"><button data-go="writing-${n}">‹ Part ${n} video &amp; tips</button><button data-go="w${n === 6 ? 7 : 6}-1">Part ${n === 6 ? 7 : 6} practice ›</button></div>`;
+}
+function wUpdate() {
+  const t = document.getElementById('wt'); if (!t) return;
+  const n = +t.dataset.n, W = WT[n], c = wcount(t.value);
+  const st = c < W.min ? 'short' : c > W.hi ? 'long' : 'ok';
+  document.getElementById('wn').textContent = c;
+  document.getElementById('wm').style.width = Math.min(100, c / W.hi * 100) + '%';
+  document.getElementById('wc').dataset.s = st;
+  document.getElementById('ws').textContent = st === 'short' ? `${W.min - c} more to reach ${W.min}` : c < W.lo ? `OK · aim for ${W.lo}+` : st === 'ok' ? 'Good length' : `Over ${W.hi} – keep it short`;
+  const a = autoChecks(n, t.value);
+  document.querySelectorAll('#cl [data-a]').forEach(el => el.classList.toggle('on', !!a[el.dataset.a]));
+  const all = [...document.querySelectorAll('#cl label:not(.bonus)')];
+  const done = all.filter(l => l.querySelector('.au.on, input:checked')).length;
+  document.getElementById('sum').textContent = `${done} of ${all.length} done`;
+}
 
 // ---------- Ask CLA: an FAQ bot. Answers come only from facts on capelanguage.co.za ----------
 const CT = {wa:AD.wa, tel:AD.tel, mail:AD.mail, web:AD.web};
@@ -469,11 +612,13 @@ document.addEventListener('click', e => {
 function render() {
   const h = (location.hash || '#home').slice(1);
   const pp = P.find(p => p.id === h), pi = ALL.findIndex(a => a.key === h);
-  const qi = h.endsWith('-quiz') ? ALL.findIndex(a => a.key + '-quiz' === h && PR[a.key]) : -1;
+  let qn = 0;
+  const qi = ALL.findIndex(a => SETS(a.key).some((s, n) => quizHash(a.key, n + 1) === h && (qn = n + 1)));
   let tab = 'home';
-  if (qi >= 0) { view.innerHTML = quiz(qi); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
+  if (qi >= 0) { view.innerHTML = quiz(qi, qn); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice${SETS(ALL[qi].key).length > 1 ? ' ' + qn : ''}`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
   else if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
   else if (pp) { view.innerHTML = paper(pp); title.textContent = pp.name; tab = pp.id; back.hidden = false; back.dataset.go = 'home'; }
+  else if (/^w[67]-[1-3]$/.test(h)) { const n = +h[1]; view.innerHTML = write(n, +h[3] - 1); title.textContent = `Writing Part ${n} practice`; tab = 'writing'; back.hidden = false; back.dataset.go = `writing-${n}`; wUpdate(); }
   else if (h === 'ask') { view.innerHTML = ask(); title.textContent = 'Ask CLA'; tab = 'ask'; back.hidden = false; back.dataset.go = 'home'; }
   else { view.innerHTML = home(); title.textContent = 'KET Smart'; back.hidden = true; }
   nav.innerHTML = TABS.map(([id, ic, nm]) => `<button data-go="${id}" ${id === tab ? 'aria-current="page"' : ''}><span>${ic}</span>${E(nm)}</button>`).join('');
@@ -510,6 +655,12 @@ document.addEventListener('click', e => {
     return;
   }
   const g = e.target.closest('[data-go]'); if (g && !g.disabled) go(g.dataset.go);
+});
+document.addEventListener('input', e => { if (e.target.id === 'wt') { saveDraft(e.target.dataset.k, e.target.value); wUpdate(); } });
+document.addEventListener('change', e => { if (e.target.closest('#cl')) wUpdate(); });
+document.addEventListener('click', e => {
+  if (e.target.id === 'showm') { const m = document.getElementById('model'), o = m.classList.toggle('open'); e.target.textContent = o ? 'Hide the model' : 'Compare with a model'; if (o) m.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  if (e.target.id === 'clear') { const t = document.getElementById('wt'); if (t.value && !t.dataset.sure) { t.dataset.sure = 1; e.target.textContent = 'Tap again to clear'; return; } t.value = ''; delete t.dataset.sure; e.target.textContent = 'Start again'; saveDraft(t.dataset.k, ''); document.querySelectorAll('#cl input').forEach(i => i.checked = false); wUpdate(); t.focus(); }
 });
 window.addEventListener('hashchange', render);
 render();
