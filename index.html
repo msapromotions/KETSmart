@@ -330,8 +330,8 @@ function home() {
     <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
     <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
     <p class="how">A part gets a ✓ when you watch most of its video or finish its practice.</p></section>
-  ${scores()}
   <div class="tiles">${P.map(pp => `<button class="tile" style="background:${pp.col}" data-go="${pp.id}"><b>${pp.icon} ${E(pp.name)}</b><span>${pp.parts.length} parts · ${E(pp.time.split(' (')[0])}</span></button>`).join('')}</div>
+  ${scores()}
   <div class="facts">
     <div><b>Reading &amp; Writing</b><small>1 hour · 50% of marks</small></div>
     <div><b>Listening</b><small>30 minutes · 25%</small></div>
