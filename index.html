@@ -154,8 +154,38 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .ad.mini .go{flex:none;font-size:24px;color:var(--pink)}
 .ad.mini i{font-style:normal;font-size:11px;font-weight:700;color:var(--pink);text-transform:uppercase}
 </style>
+<style>
+.go-q{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:16px;color:#fff;text-align:left;cursor:pointer;min-height:64px}
+.go-q b{display:block;font-size:17px}.go-q small{opacity:.92}.go-q .ar{margin-inline-start:auto;font-size:24px}
+.go-q:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.qz .txt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.qz .txt h3{margin:0 0 6px;font-size:15px;font-weight:800}
+.qz .txt p{margin:0 0 10px}.qz .txt p:last-child{margin:0}
+.qz .sign{border:2px dashed var(--soft);background:light-dark(#fffdf5,#22252d);font-weight:600}
+.qz .sign h3{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.qz .gap{display:inline-block;min-width:3.2em;padding:0 6px;border-bottom:2px solid var(--ink);font-weight:800;text-align:center}
+.qz fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0 0}
+.qz legend{float:left;width:100%;padding:0;margin-bottom:8px;font-weight:700}
+.qz legend+*{clear:both}
+.qz .qn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff;font-size:14px;margin-right:8px}
+.qz label.op{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-top:6px;cursor:pointer}
+.qz label.op input{width:20px;height:20px;flex:none;margin:0}
+.qz label.op .l{flex:none;font-weight:800;width:18px}
+.qz label.op:has(input:checked){border-color:var(--blue);background:light-dark(#e6efff,#1b2a4a)}
+.qz input.w{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:17px}
+.qz fieldset.ok{border-color:var(--ok)}.qz fieldset.no{border-color:var(--red)}
+.qz label.op.right{border-color:var(--ok);background:light-dark(#e3f6ea,#17321f)}
+.qz label.op.wrong{border-color:var(--red);background:light-dark(#fde7e7,#3a1d1d)}
+.qz .fb{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tip);font-size:15px}
+.qz .fb b{display:block}
+.qz .chk{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:14px;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.qz .score{margin-top:16px;border-radius:16px;padding:16px;text-align:center;background:var(--card);border:2px solid var(--ok)}
+.qz .score b{display:block;font:800 30px/1.1 Inter,sans-serif}
+.qz .score p{margin:4px 0 0;color:var(--soft)}
+</style>
 <nav class="nav" id="nav" aria-label="Sections"></nav>
 
+<script src="practice/reading.js"></script>
 <script>
 {
 const E = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -195,6 +225,12 @@ const ALL = P.flatMap(pp => pp.parts.map(x => ({pp, x, key:`${pp.id}-${x.n}`})))
 let seen = {};
 try { seen = JSON.parse(localStorage.getItem('ketSeen') || '{}') || {}; } catch (e) { seen = {}; }
 const mark = k => { seen[k] = 1; try { localStorage.setItem('ketSeen', JSON.stringify(seen)); } catch (e) {} };
+// best practice score per part, on this device only
+const PR = window.KET_PRACTICE || {};
+let best = {};
+try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
+const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
+const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
 
 const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
 const TABS = [['home','🏠','Home'], ...P.map(pp => [pp.id, pp.icon, pp.name]), ['ask','<img src="cla_circle.png" alt="" class="tabimg">','Ask CLA']];
@@ -244,7 +280,7 @@ function paper(pp) {
   return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
   ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
     <span class="n" style="background:${pp.col}">${x.n}</span>
-    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}</small></span>
+    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${PR[k] && k in best ? ` · Practice ${best[k]}/${PR[k].items.length}` : ''}</small></span>
     <span class="ck" aria-label="${seen[k] ? 'watched' : ''}">${seen[k] ? '✓' : '›'}</span></button>`; }).join('')}
   ${adFull()}`;
 }
@@ -258,11 +294,65 @@ function part(i) {
     <div class="box"><h3>What you do</h3><p>${E(x.d)}</p></div>
     <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
     <div class="box tip"><h3>Exam tip</h3><p>${E(x.tip)}</p></div>
+    ${PR[key] ? `<button class="go-q" style="background:${pp.col}" data-go="${key}-quiz"><span>✍️</span><span><b>Practise here – ${PR[key].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(key)}</small></span><span class="ar" aria-hidden="true">›</span></button>` : ''}
     <div class="box links"><h3>Practise online</h3>${x.p.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
     ${adMini()}
     <div class="pn"><button data-go="${prev ? prev.key : ''}" ${prev ? '' : 'disabled'}>‹ ${prev ? E(prev.pp.name + ' ' + prev.x.n) : 'Previous'}</button>
       <button data-go="${next ? next.key : ''}" ${next ? '' : 'disabled'}>${next ? E(next.pp.name + ' ' + next.x.n) : 'Next'} ›</button></div>`;
 }
+
+// ---------- Practice: questions marked in the browser ----------
+const LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const para = s => s.split(/\n\s*\n/).map(t => `<p>${E(t).replace(/\n/g, '<br>').replace(/\[(\d+)\]/g, '<span class="gap">($1)</span>')}</p>`).join('');
+const txt = (t, sign) => `<div class="txt${sign ? ' sign' : ''}">${t.h ? `<h3>${E(t.h)}</h3>` : ''}${para(t.b)}</div>`;
+function quiz(i) {
+  const {pp, x, key} = ALL[i], Q = PR[key];
+  return `<section class="qz" id="qz" data-k="${key}">
+    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice</span><h2>${E(x.ty)}</h2></div>
+    <div class="box tip"><h3>Instructions</h3><p>${E(Q.inst)}</p></div>
+    ${(Q.texts || []).map(t => txt(t)).join('')}
+    ${Q.items.map((it, j) => `${it.text ? txt(it.text, 1) : ''}<fieldset data-q="${j}">
+      <legend><span class="qn" style="background:${pp.col}">${j + 1}</span>${E(it.q || 'Which sentence is correct?')}</legend>
+      ${it.opts ? it.opts.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span><span>${E(o)}</span></label>`).join('')
+        : `<input class="w" name="q${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${j + 1}" placeholder="One word">`}
+      <div class="fb" hidden></div></fieldset>`).join('')}
+    <button type="button" class="chk" id="chk" style="background:${pp.col}">Check my answers</button>
+    <div id="res"></div></section>`;
+}
+const norm = s => s.trim().toLowerCase().replace(/[’']/g, "'").replace(/[.!?,]$/, '');
+function check(box) {
+  const key = box.dataset.k, Q = PR[key];
+  let sc = 0;
+  Q.items.forEach((it, j) => {
+    const fs = box.querySelector(`[data-q="${j}"]`), fb = fs.querySelector('.fb');
+    let ok, given, right;
+    if (it.opts) {
+      const c = fs.querySelector('input:checked'); given = c ? +c.value : -1; ok = given === it.a;
+      fs.querySelectorAll('label.op').forEach((lb, m) => { if (m === it.a) lb.classList.add('right'); else if (m === given) lb.classList.add('wrong'); });
+      right = `${LET[it.a]} – ${it.opts[it.a]}`;
+    } else {
+      const inp = fs.querySelector('input'); given = norm(inp.value); ok = it.a.some(w => norm(w) === given);
+      right = it.a.join(' or ');
+    }
+    fs.querySelectorAll('input').forEach(n => n.disabled = true);
+    fs.classList.add(ok ? 'ok' : 'no');
+    fb.innerHTML = `<b>${ok ? '✓ Correct' : (given === -1 || given === '' ? '✗ Not answered' : '✗ Not quite')} – the answer is ${E(right)}</b>${E(it.why)}`;
+    fb.hidden = false;
+    if (ok) sc++;
+  });
+  saveBest(key, sc);
+  const n = Q.items.length, i = ALL.findIndex(a => a.key === key);
+  const msg = sc === n ? 'Perfect! 🎉' : sc >= n * 0.6 ? 'Good work – read the explanations for the ones you missed.' : 'Keep going – read each explanation, then try again.';
+  box.querySelector('#chk').remove();
+  const res = box.querySelector('#res');
+  res.innerHTML = `<div class="score" role="status"><b>${sc} / ${n}</b><p>${msg}</p><p>${E(bestTxt(key))}</p></div>
+    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${key}">Back to Part ${ALL[i].x.n}</button></div>`;
+  res.scrollIntoView({block: 'center'});
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#chk')) { check(document.getElementById('qz')); return; }
+  if (e.target.closest('[data-retry]')) { render(); }
+});
 
 // ---------- Ask CLA: an FAQ bot. Answers come only from facts on capelanguage.co.za ----------
 const CT = {wa:AD.wa, tel:AD.tel, mail:AD.mail, web:AD.web};
@@ -346,8 +436,10 @@ document.addEventListener('click', e => {
 function render() {
   const h = (location.hash || '#home').slice(1);
   const pp = P.find(p => p.id === h), pi = ALL.findIndex(a => a.key === h);
+  const qi = h.endsWith('-quiz') ? ALL.findIndex(a => a.key + '-quiz' === h && PR[a.key]) : -1;
   let tab = 'home';
-  if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
+  if (qi >= 0) { view.innerHTML = quiz(qi); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
+  else if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
   else if (pp) { view.innerHTML = paper(pp); title.textContent = pp.name; tab = pp.id; back.hidden = false; back.dataset.go = 'home'; }
   else if (h === 'ask') { view.innerHTML = ask(); title.textContent = 'Ask CLA'; tab = 'ask'; back.hidden = false; back.dataset.go = 'home'; }
   else { view.innerHTML = home(); title.textContent = 'KET Smart'; back.hidden = true; }
