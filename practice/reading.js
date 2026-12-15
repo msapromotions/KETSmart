@@ -3,6 +3,7 @@
 //   a: for multiple choice, the number of the right option, counting from 0 (A = 0, B = 1, C = 2)
 //   a: for typed answers (Part 5), a list of accepted words
 // In a text, [1] … [6] mark the gaps. A blank line starts a new paragraph.
+// Each part can have a second set: 'reading-1-2' is set 2 for Reading Part 1, and so on.
 window.KET_PRACTICE = {
 
 'reading-1': {
@@ -102,6 +103,107 @@ window.KET_PRACTICE = {
     {q: 'Gap 4', a: ['can', 'could'], why: 'A helping verb is missing before "go": We can (or could) also go to the beach.'},
     {q: 'Gap 5', a: ['if'], why: '"If you want" – a linking word for a condition.'},
     {q: 'Gap 6', a: ['what'], why: '"Tell me what you think" – a question word.'},
+  ]},
+
+// ---------- Practice set 2 for each part ----------
+
+'reading-1-2': {
+  inst: 'For each question, read the text and choose the correct answer: A, B or C.',
+  items: [
+    {text: {h: 'Notice on a café door', b: 'Sorry! Our card machine is not working today. Cash only, please.'},
+     opts: ['You can only pay with money today.', 'The café is closed today.', 'You can pay by card at the counter.'], a: 0,
+     why: '"Cash only" means you must pay with notes and coins. The café is open, so B is wrong, and the card machine is broken, so C is wrong.'},
+    {text: {h: 'Text message', b: 'Dad – I\'m at Ben\'s house. We\'re doing our science homework together. Can you collect me at 7 instead of 6? Thanks, Amy'},
+     opts: ['Amy wants her dad to come one hour later.', 'Amy needs help with her science homework.', 'Amy wants to stay at Ben\'s house tonight.'], a: 0,
+     why: '"At 7 instead of 6" is one hour later. Ben is helping her with the homework, not her dad (not B), and she wants her dad to collect her, so she is not staying the night (not C).'},
+    {text: {h: 'Sign in a park', b: 'Dogs must be kept on a lead near the children\'s playground.'},
+     opts: ['Dogs are not allowed in the playground.', 'Dog owners must hold their dog on a lead in one part of the park.', 'Children must not play with dogs in the park.'], a: 1,
+     why: 'A lead is the line you hold your dog with, and the rule is only "near the playground". The sign doesn\'t say dogs can\'t go in (not A), and it says nothing about children playing with dogs (not C).'},
+    {text: {h: 'Email', b: 'Hi Sara, the English test is now next Monday, not this Friday. Please bring a pencil and an eraser. Mrs Jones'},
+     opts: ['The test will be earlier than planned.', 'Students need to bring a pen to the test.', 'The day of the test has changed.'], a: 2,
+     why: 'The test moved from this Friday to next Monday, so the day has changed. Next Monday comes later than this Friday (not A), and students need a pencil, not a pen (not B).'},
+    {text: {h: 'Notice at a train station', b: 'Trains to the airport leave from platform 4 this weekend because of repair work on platform 2.'},
+     opts: ['There are no trains to the airport this weekend.', 'Airport trains will use a different platform this weekend.', 'Platform 4 is closed for repairs.'], a: 1,
+     why: 'The trains leave from platform 4 instead of platform 2. The trains still run (not A), and platform 2 is closed for repairs, not platform 4 (not C).'},
+    {text: {h: 'Note on a fridge', b: 'Jack – I\'ve made some soup for your lunch. Heat it for 3 minutes. Don\'t eat the cake, it\'s for Grandma\'s birthday tomorrow! Mum'},
+     opts: ['Jack can eat the cake after lunch.', 'Mum made soup for Grandma.', 'The cake is for a party tomorrow.'], a: 2,
+     why: 'The cake is "for Grandma\'s birthday tomorrow". Mum tells Jack not to eat it (not A), and the soup is for Jack\'s lunch (not B).'},
+  ]},
+
+'reading-2-2': {
+  inst: 'For each question, choose the correct answer: A, B or C. Read the three texts first. You can use each letter more than once.',
+  texts: [
+    {h: 'A  Ella', b: 'Last summer I went on a cycling holiday with my aunt. We rode about forty kilometres a day along a river and stayed in small hotels in different towns. My legs hurt on the first day, but it got easier. The weather was hot and sunny the whole time. My aunt planned everything, so I didn\'t have to think about anything. I\'d love to do it again next year.'},
+    {h: 'B  Daniel', b: 'In July I went to a summer camp by a lake for two weeks. I didn\'t know anyone there at first, but I made lots of new friends. We went sailing every morning and played games in the evenings. It rained a lot in the second week, so we watched films inside. My parents paid for the camp as a birthday present. I\'m still in contact with my friends from the camp.'},
+    {h: 'C  Sofia', b: 'I stayed with my grandparents in their village in the mountains for the whole of August. There\'s no internet in their house, which was difficult at first! I helped my grandfather in his garden and learned to cook some of my grandmother\'s recipes. I took hundreds of photos of the mountains. Next summer I want to get a job and save money for a trip abroad.'},
+  ],
+  items: [
+    {q: 'Who had a problem with technology?', opts: ['Ella', 'Daniel', 'Sofia'], a: 2,
+     why: 'Sofia: "There\'s no internet in their house, which was difficult at first!"'},
+    {q: 'Who had good weather all the time?', opts: ['Ella', 'Daniel', 'Sofia'], a: 0,
+     why: 'Ella: "The weather was hot and sunny the whole time." Daniel had rain in the second week.'},
+    {q: 'Who got their holiday as a gift?', opts: ['Ella', 'Daniel', 'Sofia'], a: 1,
+     why: 'Daniel: "My parents paid for the camp as a birthday present."'},
+    {q: 'Who learned a new skill at home with family?', opts: ['Ella', 'Daniel', 'Sofia'], a: 2,
+     why: 'Sofia "learned to cook some of my grandmother\'s recipes". Ella was with her aunt, but she doesn\'t say she learned anything new.'},
+    {q: 'Who found their holiday physically hard at the start?', opts: ['Ella', 'Daniel', 'Sofia'], a: 0,
+     why: 'Ella: "My legs hurt on the first day, but it got easier." Sofia found something difficult at first too, but it was the internet, not her body.'},
+    {q: 'Who still talks to people they met on holiday?', opts: ['Ella', 'Daniel', 'Sofia'], a: 1,
+     why: 'Daniel: "I\'m still in contact with my friends from the camp." "In contact" means they still talk or write to each other.'},
+    {q: 'Who did not have to organise anything?', opts: ['Ella', 'Daniel', 'Sofia'], a: 0,
+     why: 'Ella: "My aunt planned everything, so I didn\'t have to think about anything."'},
+  ]},
+
+'reading-3-2': {
+  inst: 'For each question, choose the correct answer: A, B or C.',
+  texts: [
+    {h: 'The boy who cleans the beach', b: 'Every Sunday morning, fourteen-year-old Kai Mensah goes to the beach near his home with a big bag. But he isn\'t going swimming. He\'s going to pick up rubbish.\n\n"It started last year," Kai explains. "I was walking my dog on the beach and I saw so many plastic bottles. My dog tried to eat one! I was really angry, so I went home, got a bag and started collecting them."\n\nAt first, Kai worked alone. Then he put some photos of the rubbish online, and people started asking if they could help. "Now there are about twenty of us every week," he says. "Some are kids from my school, but there are also lots of older people from the town."\n\nKai\'s group has collected more than two thousand kilograms of rubbish. Last month a local supermarket gave the group gloves and new bags, and the town newspaper wrote a story about them.\n\n"I don\'t want to be famous," says Kai. "I just want people to stop leaving their rubbish on the beach. If everyone takes their bottles home, we won\'t need to clean the beach at all. That\'s my dream!"'},
+  ],
+  items: [
+    {q: 'Why did Kai start cleaning the beach?', opts: ['His school asked students to help.', 'He was upset about what he saw there.', 'His dog was ill after eating plastic.'], a: 1,
+     why: '"I saw so many plastic bottles … I was really angry." C is a trap: the dog TRIED to eat a bottle, but the text doesn\'t say it was ill.'},
+    {q: 'How did other people find out about Kai\'s work?', opts: ['They read about it on the internet.', 'Kai\'s teacher told them.', 'They saw him on the beach.'], a: 0,
+     why: '"He put some photos of the rubbish online, and people started asking if they could help."'},
+    {q: 'Who helps Kai now?', opts: ['only students from his school', 'only adults from the town', 'people of different ages'], a: 2,
+     why: '"Some are kids from my school, but there are also lots of older people" – young and old people together.'},
+    {q: 'What did the supermarket do?', opts: ['It wrote a story about the group.', 'It gave the group some things to use.', 'It paid the group some money.'], a: 1,
+     why: 'The supermarket "gave the group gloves and new bags". The NEWSPAPER wrote the story (not A).'},
+    {q: 'What is Kai\'s biggest wish?', opts: ['to become well known', 'to find more people to help', 'that people will not leave rubbish on the beach'], a: 2,
+     why: '"I just want people to stop leaving their rubbish on the beach … That\'s my dream!" He says he doesn\'t want to be famous (not A).'},
+  ]},
+
+'reading-4-2': {
+  inst: 'For each question, choose the correct answer: A, B or C.',
+  texts: [
+    {h: 'Pandas', b: 'Giant pandas are black and white bears that [1] in the forests of central China. They spend most of the day eating, and an adult panda can eat up to 38 kilograms of bamboo every day.\n\nBaby pandas are very small when they are [2]. They are pink and weigh only about 100 grams – the same as a small apple! They stay with their mothers [3] about two years.\n\nThere are not many pandas in the wild, but the number is getting [4] because people are working hard to protect them. China has more than 60 special parks [5] pandas can live safely. Many zoos around the world also have pandas, and visitors are always very [6] in seeing them.'},
+  ],
+  items: [
+    {q: 'Gap 1', opts: ['live', 'stay', 'grow'], a: 0,
+     why: 'Animals LIVE in a place – it is their home. "Stay" is for a short time, and "grow" means get bigger.'},
+    {q: 'Gap 2', opts: ['born', 'started', 'made'], a: 0,
+     why: '"When they are born" is the phrase for the start of a baby\'s life.'},
+    {q: 'Gap 3', opts: ['since', 'for', 'during'], a: 1,
+     why: 'FOR + a length of time: for two years. "Since" needs a starting point (since 2020), and "during" needs a noun like "during the winter".'},
+    {q: 'Gap 4', opts: ['bigger', 'taller', 'longer'], a: 0,
+     why: 'A number gets BIGGER. "Taller" is for height and "longer" is for length or time.'},
+    {q: 'Gap 5', opts: ['which', 'where', 'when'], a: 1,
+     why: '"Parks" are places, so we use "where": parks where pandas can live.'},
+    {q: 'Gap 6', opts: ['excited', 'interested', 'happy'], a: 1,
+     why: 'Look after the gap: interested IN. We say "excited ABOUT" and "happy TO see".'},
+  ]},
+
+'reading-5-2': {
+  inst: 'For each question, write the correct answer. Write ONE word for each gap.',
+  texts: [
+    {h: 'Email from Nadia', b: 'Hi Chloe,\n\nI\'m writing to tell you about my new school. I started [1] Monday and I really like it. The building is very modern and there [2] a big library with lots of computers.\n\nMy class teacher is called Mr Brown. He\'s funny and he explains things very well. I sit next to a girl [3] name is Lily. She\'s really kind and she showed me around on my first day.\n\nThe only problem is that the school is quite far [4] my house, so I have to get up at half past six! I\'m usually very tired [5] the end of the day.\n\nWhy don\'t you come and visit me soon? I want you to meet Lily. I\'m sure you\'ll like [6] too!\n\nLove,\nNadia'},
+  ],
+  items: [
+    {q: 'Gap 1', a: ['on', 'last'], why: 'ON + a day: on Monday. "Last Monday" is also correct.'},
+    {q: 'Gap 2', a: ['is'], why: '"There is" + a singular noun: there is a big library.'},
+    {q: 'Gap 3', a: ['whose'], why: '"Whose" shows that something belongs to a person: a girl whose name is Lily (= her name is Lily).'},
+    {q: 'Gap 4', a: ['from'], why: 'FAR FROM a place: far from my house.'},
+    {q: 'Gap 5', a: ['at', 'by'], why: '"At the end of the day" is a fixed phrase. "By the end of the day" also works here.'},
+    {q: 'Gap 6', a: ['her'], why: 'An object pronoun for Lily, a girl: you\'ll like HER.'},
   ]},
 
 };

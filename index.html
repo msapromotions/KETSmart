@@ -231,6 +231,9 @@ let best = {};
 try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
 const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
 const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
+// practice sets for a part: set 1 is saved under the part key, set 2 under key + '-2'
+const SETS = key => [key, key + '-2'].filter(k => PR[k]);
+const quizHash = (key, n) => `${key}-quiz${n > 1 ? n : ''}`;
 
 const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
 const TABS = [['home','🏠','Home'], ...P.map(pp => [pp.id, pp.icon, pp.name]), ['ask','<img src="cla_circle.png" alt="" class="tabimg">','Ask CLA']];
@@ -280,7 +283,7 @@ function paper(pp) {
   return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
   ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
     <span class="n" style="background:${pp.col}">${x.n}</span>
-    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${PR[k] && k in best ? ` · Practice ${best[k]}/${PR[k].items.length}` : ''}</small></span>
+    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${SETS(k).filter(s => s in best).map((s, n) => ` · ${SETS(k).length > 1 ? 'Set ' + (SETS(k).indexOf(s) + 1) : 'Practice'} ${best[s]}/${PR[s].items.length}`).join('')}</small></span>
     <span class="ck" aria-label="${seen[k] ? 'watched' : ''}">${seen[k] ? '✓' : '›'}</span></button>`; }).join('')}
   ${adFull()}`;
 }
@@ -294,7 +297,7 @@ function part(i) {
     <div class="box"><h3>What you do</h3><p>${E(x.d)}</p></div>
     <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
     <div class="box tip"><h3>Exam tip</h3><p>${E(x.tip)}</p></div>
-    ${PR[key] ? `<button class="go-q" style="background:${pp.col}" data-go="${key}-quiz"><span>✍️</span><span><b>Practise here – ${PR[key].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(key)}</small></span><span class="ar" aria-hidden="true">›</span></button>` : ''}
+    ${SETS(key).map((sk, n) => `<button class="go-q" style="background:${pp.col}" data-go="${quizHash(key, n + 1)}"><span>✍️</span><span><b>${SETS(key).length > 1 ? `Practice set ${n + 1}` : 'Practise here'} – ${PR[sk].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(sk)}</small></span><span class="ar" aria-hidden="true">›</span></button>`).join('')}
     <div class="box links"><h3>Practise online</h3>${x.p.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
     ${adMini()}
     <div class="pn"><button data-go="${prev ? prev.key : ''}" ${prev ? '' : 'disabled'}>‹ ${prev ? E(prev.pp.name + ' ' + prev.x.n) : 'Previous'}</button>
@@ -305,10 +308,10 @@ function part(i) {
 const LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const para = s => s.split(/\n\s*\n/).map(t => `<p>${E(t).replace(/\n/g, '<br>').replace(/\[(\d+)\]/g, '<span class="gap">($1)</span>')}</p>`).join('');
 const txt = (t, sign) => `<div class="txt${sign ? ' sign' : ''}">${t.h ? `<h3>${E(t.h)}</h3>` : ''}${para(t.b)}</div>`;
-function quiz(i) {
-  const {pp, x, key} = ALL[i], Q = PR[key];
-  return `<section class="qz" id="qz" data-k="${key}">
-    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice</span><h2>${E(x.ty)}</h2></div>
+function quiz(i, n) {
+  const {pp, x, key} = ALL[i], sk = SETS(key)[n - 1], Q = PR[sk];
+  return `<section class="qz" id="qz" data-k="${sk}" data-p="${key}">
+    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice${SETS(key).length > 1 ? ' set ' + n : ''}</span><h2>${E(x.ty)}</h2></div>
     <div class="box tip"><h3>Instructions</h3><p>${E(Q.inst)}</p></div>
     ${(Q.texts || []).map(t => txt(t)).join('')}
     ${Q.items.map((it, j) => `${it.text ? txt(it.text, 1) : ''}<fieldset data-q="${j}">
@@ -341,12 +344,12 @@ function check(box) {
     if (ok) sc++;
   });
   saveBest(key, sc);
-  const n = Q.items.length, i = ALL.findIndex(a => a.key === key);
+  const n = Q.items.length, pk = box.dataset.p, i = ALL.findIndex(a => a.key === pk);
   const msg = sc === n ? 'Perfect! 🎉' : sc >= n * 0.6 ? 'Good work – read the explanations for the ones you missed.' : 'Keep going – read each explanation, then try again.';
   box.querySelector('#chk').remove();
   const res = box.querySelector('#res');
   res.innerHTML = `<div class="score" role="status"><b>${sc} / ${n}</b><p>${msg}</p><p>${E(bestTxt(key))}</p></div>
-    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${key}">Back to Part ${ALL[i].x.n}</button></div>`;
+    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${pk}">Back to Part ${ALL[i].x.n}</button></div>`;
   res.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
@@ -436,9 +439,10 @@ document.addEventListener('click', e => {
 function render() {
   const h = (location.hash || '#home').slice(1);
   const pp = P.find(p => p.id === h), pi = ALL.findIndex(a => a.key === h);
-  const qi = h.endsWith('-quiz') ? ALL.findIndex(a => a.key + '-quiz' === h && PR[a.key]) : -1;
+  let qn = 0;
+  const qi = ALL.findIndex(a => SETS(a.key).some((s, n) => quizHash(a.key, n + 1) === h && (qn = n + 1)));
   let tab = 'home';
-  if (qi >= 0) { view.innerHTML = quiz(qi); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
+  if (qi >= 0) { view.innerHTML = quiz(qi, qn); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice${SETS(ALL[qi].key).length > 1 ? ' ' + qn : ''}`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
   else if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
   else if (pp) { view.innerHTML = paper(pp); title.textContent = pp.name; tab = pp.id; back.hidden = false; back.dataset.go = 'home'; }
   else if (h === 'ask') { view.innerHTML = ask(); title.textContent = 'Ask CLA'; tab = 'ask'; back.hidden = false; back.dataset.go = 'home'; }
