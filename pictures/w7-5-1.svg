@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img">
+<rect width="320" height="240" fill="#fff"/>
+<line x1="0.0" y1="200.0" x2="320.0" y2="200.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="214.0" y="30.0" width="80.0" height="66.0" rx="0" fill="#eef2f6" stroke="#222" stroke-width="2.4"/>
+<line x1="254.0" y1="30.0" x2="254.0" y2="96.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="214.0" y1="63.0" x2="294.0" y2="63.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="40.0" y="140.0" width="170.0" height="30.0" rx="0" fill="#ddd" stroke="#222" stroke-width="2.4"/>
+<rect x="34.0" y="110.0" width="10.0" height="90.0" rx="0" fill="#bbb" stroke="#222" stroke-width="2.4"/>
+<rect x="206.0" y="128.0" width="10.0" height="72.0" rx="0" fill="#bbb" stroke="#222" stroke-width="2.4"/>
+<ellipse cx="70.0" cy="132.0" rx="24.0" ry="10.0" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<path d="M88,124 Q140,108 206,128 L206,142 L84,142 Z" fill="#f2f2f2" stroke="#222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="110.0" y1="120.0" x2="104.0" y2="141.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="140.0" y1="118.5" x2="134.0" y2="141.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="170.0" y1="117.0" x2="164.0" y2="141.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="74.0" cy="118.0" r="11.0" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<path d="M63,119 Q64,104 76,106 Q86,107 85,116 Q76,110 63,119 Z" fill="#333" stroke="#222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68,120 q3,2 6,0 M76,120 q3,2 6,0" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="108.0" y="98.0" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" text-anchor="middle" fill="#222">z</text>
+<text x="118.0" y="84.0" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#222">Z</text>
+<text x="132.0" y="66.0" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#222">Z</text>
+<rect x="240.0" y="160.0" width="50.0" height="8.0" rx="0" fill="#bbb" stroke="#222" stroke-width="2.4"/>
+<rect x="248.0" y="168.0" width="6.0" height="32.0" rx="0" fill="#bbb" stroke="#222" stroke-width="2.4"/>
+<rect x="276.0" y="168.0" width="6.0" height="32.0" rx="0" fill="#bbb" stroke="#222" stroke-width="2.4"/>
+<circle cx="256.0" cy="124.0" r="6.0" fill="#999" stroke="#222" stroke-width="2.4"/>
+<circle cx="274.0" cy="124.0" r="6.0" fill="#999" stroke="#222" stroke-width="2.4"/>
+<circle cx="265.0" cy="138.0" r="17.0" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<line x1="256.0" y1="154.0" x2="252.0" y2="160.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="274.0" y1="154.0" x2="278.0" y2="160.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="265.0" y1="138.0" x2="265.0" y2="126.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="265.0" y1="138.0" x2="256.0" y2="143.0" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="265.0" cy="138.0" r="1.8" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="265.0" y="104.0" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="#222">8:00</text>
+<rect x="1.2" y="1.2" width="317.6" height="237.6" fill="none" stroke="#222" stroke-width="2.4"/>
+<rect x="1.2" y="1.2" width="30" height="30" fill="#fff" stroke="#222" stroke-width="2.4"/><text x="16.2" y="23.5" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#222">1</text>
+</svg>
