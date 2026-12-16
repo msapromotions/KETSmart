@@ -169,9 +169,42 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .ad.mini i{font-style:normal;font-size:11px;font-weight:700;color:var(--pink);text-transform:uppercase}
 </style>
 <style>
-.go-q{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:16px;color:#fff;text-align:left;cursor:pointer;min-height:64px}
-.go-q b{display:block;font-size:17px}.go-q small{opacity:.92}.go-q .ar{margin-inline-start:auto;font-size:24px}
-.go-q:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.sets p{margin:0 0 4px;color:var(--soft);font-size:15px}
+.setnav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.setnav button{min-height:58px;padding:6px 4px;border-radius:12px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
+.setnav button b{display:block;font-size:15px}.setnav button small{display:block;font-size:12px;color:var(--soft)}
+.setnav button.done{background:light-dark(#e3f6ea,#17321f)}
+.setnav button[aria-current="true"]{background:var(--c);color:#fff}.setnav button[aria-current="true"] small{color:#fff;opacity:.9}
+.setnav button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+@media (max-width:420px){.setnav{gap:5px}.setnav button{padding:6px 2px}.setnav button b{font-size:14px}}
+.abar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.abar label{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}.abar input{width:20px;height:20px;margin:0}
+.qz .pl{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:0;border-radius:14px;background:var(--c);color:#fff;text-align:left;font-weight:800;font-size:17px;cursor:pointer}
+.qz .pl small{display:block;font-weight:600;font-size:13px;opacity:.9}
+.qz .pl .pi{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);font-size:16px}
+.qz .pl.on{box-shadow:0 0 0 3px #ffd84d}
+.qz .pl.sm{min-height:48px;font-size:16px;margin:0 0 4px;width:auto}
+.qz .play .pl{margin:0}
+.qz details.scr,.qz details.ex{margin-top:10px;font-size:15px}
+.qz details.scr summary,.qz details.ex summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+.qz details.scr p,.qz details.ex p{margin:6px 0 0}
+.qz .bank ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.qz .bank b{display:inline-block;width:22px}
+.qz .lets{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.qz .lets label.op{justify-content:center;padding:4px 0;gap:4px;flex-direction:column;min-height:56px}
+.qz .lets label.op .l{width:auto}
+@media (max-width:420px){.qz .lets{grid-template-columns:repeat(4,1fr)}}
+.spics .sp5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spics figure{margin:0;padding:10px 4px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--bg)}
+.spics .em{font-size:40px;line-height:1.2}.spics figcaption{font-size:13px;font-weight:700;margin-top:4px}
+@media (max-width:520px){.spics .sp5{grid-template-columns:repeat(3,1fr)}}
+.qz .spk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qz .spk .tm,.qz .spk .rc{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.qz .spk .tm.on{border-color:var(--ok);background:light-dark(#e3f6ea,#17321f)}.qz .spk .tm.up{border-color:var(--red)}
+.qz .spk .rc.on{border-color:var(--red);background:light-dark(#fde7e7,#3a1d1d)}
+.qz fieldset.sp audio{display:block;width:100%;margin-top:8px}.qz fieldset.sp audio[hidden]{display:none}
+.qz label.self{display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:10px;border-radius:12px;background:var(--tip);cursor:pointer;font-weight:700}
+.qz label.self input{width:22px;height:22px;flex:none;margin:0}.qz label.self small{display:block;font-weight:600;color:var(--soft)}
 .qz .txt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .qz .txt h3{margin:0 0 6px;font-size:15px;font-weight:800}
 .qz .txt p{margin:0 0 10px}.qz .txt p:last-child{margin:0}
@@ -245,6 +278,8 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 <nav class="nav" id="nav" aria-label="Sections"></nav>
 
 <script src="practice/reading.js"></script>
+<script src="practice/listening.js"></script>
+<script src="practice/speaking.js"></script>
 <script>
 {
 const E = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -294,14 +329,14 @@ let best = {};
 try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
 const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
 const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
-// practice sets for a part: set 1 is saved under the part key, set 2 under key + '-2'
-const SETS = key => [key, key + '-2'].filter(k => PR[k]);
+// practice sets for a part: set 1 is saved under the part key, sets 2–5 under key + '-2' … key + '-5'
+const SETS = key => [key, key + '-2', key + '-3', key + '-4', key + '-5'].filter(k => PR[k]);
 const quizHash = (key, n) => `${key}-quiz${n > 1 ? n : ''}`;
 // A part is done when most of its video was watched, or any of its practice sets was finished at least once
 // Writing marks (out of 15) per task, e.g. marks['w7-2'] = {c:4, o:3, l:4}; a writing part is done once any task is marked
 let marks = {};
 try { marks = JSON.parse(localStorage.getItem('ketWMark') || '{}') || {}; } catch (e) { marks = {}; }
-const wBest = k => { const m = /^writing-([67])$/.exec(k); if (!m) return null; const t = [1, 2, 3].map(j => marks[`w${m[1]}-${j}`]).filter(Boolean).map(v => v.c + v.o + v.l); return t.length ? Math.max(...t) : null; };
+const wBest = k => { const m = /^writing-([67])$/.exec(k); if (!m) return null; const t = WT[m[1]].tasks.map((t, j) => marks[`w${m[1]}-${j + 1}`]).filter(Boolean).map(v => v.c + v.o + v.l); return t.length ? Math.max(...t) : null; };
 const vidDone = k => watched(k) >= WATCH_MIN, pracDone = k => SETS(k).some(s => s in best) || wBest(k) !== null;
 const isDone = k => vidDone(k) || pracDone(k);
 
@@ -364,11 +399,13 @@ function chip(pp, x) {
 }
 const scores = () => `<section class="sc"><h3>Your parts</h3>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
   <div class="chips">${pp.parts.map(x => chip(pp, x)).join('')}</div></div>`).join('')}</section>`;
+// e.g. " · 3 of 5 sets done · best 6/6"
+const setSum = k => { const d = SETS(k).filter(s => s in best); if (!d.length) return SETS(k).length ? ` · ${SETS(k).length} practice sets` : ''; const top = d.sort((a, b) => best[b] / PR[b].items.length - best[a] / PR[a].items.length)[0]; return ` · ${d.length} of ${SETS(k).length} sets done · best ${best[top]}/${PR[top].items.length}`; };
 function paper(pp) {
   return `<section class="ph" style="background:${pp.col}"><h2>${pp.icon} ${E(pp.name)}</h2><p>Time: ${E(pp.time)}</p><p>${E(pp.w)}</p></section>
   ${pp.parts.map(x => { const k = `${pp.id}-${x.n}`; return `<button class="row" data-go="${k}">
     <span class="n" style="background:${pp.col}">${x.n}</span>
-    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${SETS(k).filter(s => s in best).map(s => ` · ${SETS(k).length > 1 ? 'Set ' + (SETS(k).indexOf(s) + 1) : 'Practice'} ${best[s]}/${PR[s].items.length}`).join('')}${wBest(k) !== null ? ` · Best mark ${wBest(k)}/15` : ''}</small></span>
+    <span class="tx"><b>Part ${x.n} · ${E(x.ty)}</b><small>${E(x.q)}${setSum(k)}${wBest(k) !== null ? ` · Best mark ${wBest(k)}/15` : ''}</small></span>
     <span class="ck" aria-label="${isDone(k) ? 'done' : ''}">${isDone(k) ? '✓' : '›'}</span></button>`; }).join('')}
   ${pp.id === 'writing' ? wBtn(6) + wBtn(7) : ''}
   ${adFull()}`;
@@ -384,7 +421,7 @@ function part(i) {
     ${pp.id === 'writing' ? wBtn(x.n) : ''}
     <div class="box"><h3>This part tests</h3><p>${E(x.t[0].toUpperCase() + x.t.slice(1))}</p></div>
     <div class="box tip"><h3>Exam tip</h3><p>${E(x.tip)}</p></div>
-    ${SETS(key).map((sk, n) => `<button class="go-q" style="background:${pp.col}" data-go="${quizHash(key, n + 1)}"><span>✍️</span><span><b>${SETS(key).length > 1 ? `Practice set ${n + 1}` : 'Practise here'} – ${PR[sk].items.length} questions</b><small>Marked for you, with explanations · ${bestTxt(sk)}</small></span><span class="ar" aria-hidden="true">›</span></button>`).join('')}
+    ${setsBox(pp, key)}
     <div class="box links"><h3>Practise online</h3>${x.p.map(([t, u]) => `<a href="${E(u)}"><span>${E(t)}</span><span>↗</span></a>`).join('')}</div>
     ${adMini()}
     <div class="pn"><button data-go="${prev ? prev.key : ''}" ${prev ? '' : 'disabled'}>‹ ${prev ? E(prev.pp.name + ' ' + prev.x.n) : 'Previous'}</button>
@@ -396,30 +433,146 @@ const LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const para = s => s.split(/\n\s*\n/).map(t => `<p>${E(t).replace(/\n/g, '<br>').replace(/\[(\d+)\]/g, '<span class="gap">($1)</span>')}</p>`).join('');
 const txt = (t, sign) => `<div class="txt${sign ? ' sign' : ''}">${t.h ? `<h3>${E(t.h)}</h3>` : ''}${para(t.b)}</div>`;
 function quiz(i, n) {
-  const {pp, x, key} = ALL[i], sk = SETS(key)[n - 1], Q = PR[sk];
-  return `<section class="qz" id="qz" data-k="${sk}" data-p="${key}">
-    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice${SETS(key).length > 1 ? ' set ' + n : ''}</span><h2>${E(x.ty)}</h2></div>
+  const {pp, x, key} = ALL[i], sk = SETS(key)[n - 1], Q = PR[sk], sp = Q.kind === 'speak';
+  const tot = SETS(key).length;
+  return `<section class="qz${sp ? ' spq' : ''}" id="qz" data-k="${sk}" data-p="${key}" data-n="${n}">
+    <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice set ${n} of ${tot}</span><h2>${E(x.ty)}</h2></div>
+    ${setNav(key, n, pp.col)}
     <div class="box tip"><h3>Instructions</h3><p>${E(Q.inst)}</p></div>
+    ${hasAudio(Q) ? audioBar() : ''}
+    ${Q.pics ? `<div class="box spics"><h3>${E(Q.topic || '')}</h3><div class="sp5">${Q.pics.map(([e, w]) => `<figure><div class="em" aria-hidden="true">${e}</div><figcaption>${E(w)}</figcaption></figure>`).join('')}</div></div>` : ''}
+    ${Q.s ? `<div class="box play"><button type="button" class="pl" data-play="set" style="--c:${pp.col}"><span class="pi">▶</span><span>Play the recording<small>You hear it twice</small></span></button>${script(Q.s)}</div>` : ''}
     ${(Q.texts || []).map(t => txt(t)).join('')}
-    ${Q.items.map((it, j) => `${it.text ? txt(it.text, 1) : ''}<fieldset data-q="${j}">
+    ${Q.bank ? `<div class="box bank"><h3>Options A–H</h3><ol>${Q.bank.map((b, m) => `<li><b>${LET[m]}</b> ${E(b)}</li>`).join('')}</ol></div>` : ''}
+    ${Q.items.map((it, j) => sp ? speakItem(it, j, pp.col) : `${it.text ? txt(it.text, 1) : ''}<fieldset data-q="${j}"${Q.bank ? ' class="bk"' : ''}>
       <legend><span class="qn" style="background:${pp.col}">${j + 1}</span>${E(it.q || 'Which sentence is correct?')}</legend>
-      ${it.opts ? it.opts.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span><span>${E(o)}</span></label>`).join('')
-        : `<input class="w" name="q${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${j + 1}" placeholder="One word">`}
+      ${it.s ? `<button type="button" class="pl sm" data-play="${j}" style="--c:${pp.col}"><span class="pi">▶</span><span>Play<small>You hear it twice</small></span></button>` : ''}
+      ${Q.bank ? `<div class="lets">${Q.bank.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span></label>`).join('')}</div>`
+        : it.opts ? it.opts.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span><span>${E(o)}</span></label>`).join('')
+        : `<input class="w" name="q${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${j + 1}" placeholder="${Q.s ? 'One word, a number, a date or a time' : 'One word'}">`}
+      ${it.s ? script(it.s, it.q) : ''}
       <div class="fb" hidden></div></fieldset>`).join('')}
-    <button type="button" class="chk" id="chk" style="background:${pp.col}">Check my answers</button>
+    <button type="button" class="chk" id="chk" style="background:${pp.col}">${sp ? 'Save my score' : 'Check my answers'}</button>
     <div id="res"></div></section>`;
 }
-const norm = s => s.trim().toLowerCase().replace(/[’']/g, "'").replace(/[.!?,]$/, '');
+// Set 1 … 5 buttons at the top of a practice page and on the part page
+function setNav(key, cur, col) {
+  return `<div class="setnav" role="group" aria-label="Practice sets">${SETS(key).map((sk, m) => `<button type="button" data-go="${quizHash(key, m + 1)}" style="--c:${col}" ${m + 1 === cur ? 'aria-current="true"' : ''} class="${sk in best ? 'done' : ''}">
+    <b>Set ${m + 1}${sk in best ? ' ✓' : ''}</b><small>${sk in best ? `${best[sk]}/${PR[sk].items.length}` : `${PR[sk].items.length} questions`}</small></button>`).join('')}</div>`;
+}
+const PRAC = {reading:'Marked for you, with explanations.', listening:'Your browser reads the recordings aloud. Marked for you, with the script.', speaking:'Hear the examiner, answer out loud, then compare with an example answer.'};
+const setsBox = (pp, key) => SETS(key).length ? `<div class="box sets"><h3>✍️ Practise here · ${SETS(key).length} sets</h3><p>${PRAC[pp.id] || ''}</p>${setNav(key, 0, pp.col)}</div>` : '';
+
+// ---------- Listening and Speaking: the browser reads scripts aloud (Web Speech API) ----------
+const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+const WHO = {W:'Woman', M:'Man', G:'Girl', B:'Boy', N:'Examiner'};
+const hasAudio = Q => !!(Q.s || Q.kind === 'speak' || Q.items.some(it => it.s));
+const script = (s, q) => `<details class="scr" ${TTS ? 'hidden' : ''}><summary>Read the script</summary>${q ? `<p><i>${E(q)}</i></p>` : ''}${s.map(([w, t]) => `<p><b>${WHO[w] || w}:</b> ${E(t)}</p>`).join('')}</details>`;
+let slow = false;
+try { slow = localStorage.getItem('ketSlow') === '1'; } catch (e) {}
+const audioBar = () => TTS
+  ? `<div class="abar"><span>🔊 Turn your sound on.</span><label><input type="checkbox" id="slow" ${slow ? 'checked' : ''}> Slower</label></div>`
+  : `<div class="box tip"><h3>No sound in this browser</h3><p>This browser can't read aloud. Ask a partner to read the script to you, or try Chrome, Edge or Safari.</p></div>`;
+let voices = [];
+const loadVoices = () => { voices = TTS ? TTS.getVoices().filter(v => /^en[-_]/i.test(v.lang)) : []; };
+if (TTS) { loadVoices(); TTS.addEventListener && TTS.addEventListener('voiceschanged', loadVoices); }
+const FEM = /female|woman|zira|susan|hazel|serena|kate|samantha|karen|moira|tessa|fiona|victoria|libby|sonia|jenny|aria|emma|amy|joanna|salli|kimberly|ivy|natasha|catherine|martha|nicky|allison|ava|susie/i;
+const MAL = /\bmale\b|daniel|george|ryan|guy|david|mark|alex|fred|oliver|arthur|thomas|james|brian|matthew|joey|justin|rishi|aaron|william|liam|gordon|lee|tom\b|reed|rocko|eddy/i;
+function voiceFor(w) {
+  const gb = voices.filter(v => /GB/i.test(v.lang)), pool = gb.length ? gb : voices;
+  const fem = pool.filter(v => FEM.test(v.name)), mal = pool.filter(v => MAL.test(v.name) && !FEM.test(v.name));
+  if (w === 'W' || w === 'G' || w === 'N') return fem[0] || voices.find(v => FEM.test(v.name)) || pool[0];
+  return mal[0] || voices.find(v => MAL.test(v.name) && !FEM.test(v.name)) || pool[1] || pool[0];
+}
+const PITCH = {W:1.05, G:1.4, M:0.85, B:1.25, N:1};
+let playTok = 0, playBtn = null;
+function stopAudio() {
+  playTok++;
+  if (TTS) TTS.cancel();
+  if (playBtn) { playBtn.classList.remove('on'); playBtn.querySelector('.pi').textContent = '▶'; playBtn = null; }
+}
+// lines: [['W', 'text'], …]; plays them `times` times, then calls done()
+function speak(lines, times, btn, done) {
+  stopAudio();
+  if (!TTS) return;
+  const tok = playTok, all = [];
+  for (let r = 0; r < times; r++) { if (r) all.push(['N', 'Now listen again.']); all.push(...lines); }
+  playBtn = btn; btn.classList.add('on'); btn.querySelector('.pi').textContent = '■';
+  all.forEach(([w, t], m) => {
+    const u = new SpeechSynthesisUtterance(t);
+    const v = voiceFor(w); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.pitch = PITCH[w] || 1; u.rate = slow ? 0.72 : 0.92;
+    if (m === all.length - 1) u.onend = () => { if (tok !== playTok) return; stopAudio(); if (done) done(); };
+    TTS.speak(u);
+  });
+}
+function playFor(btn) {
+  if (btn.classList.contains('on')) { stopAudio(); return; }
+  const box = document.getElementById('qz'), Q = PR[box.dataset.k], w = btn.dataset.play;
+  if (w === 'set') return speak(Q.s, 2, btn);
+  const j = +w, it = Q.items[j];
+  if (Q.kind === 'speak') return speak([['N', it.q]], 1, btn, () => startTimer(box.querySelector(`[data-q="${j}"] [data-timer]`)));
+  speak([['N', `Question ${j + 1}. ${it.q}`], ...it.s], 2, btn);
+}
+
+// ---------- Speaking: question, timer, recording, example answer, self-check ----------
+const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const speakItem = (it, j, col) => `<fieldset data-q="${j}" class="sp">
+  <legend><span class="qn" style="background:${col}">${j + 1}</span>${E(it.q)}</legend>
+  <div class="spk">
+    <button type="button" class="pl sm" data-play="${j}" style="--c:${col}"><span class="pi">▶</span><span>Hear the question</span></button>
+    <button type="button" class="tm" data-timer="${it.t}">⏱ Answer: ${it.t} seconds</button>
+    ${canRec ? `<button type="button" class="rc" data-rec="${j}">🎙 Record</button>` : ''}
+  </div>
+  <audio controls hidden></audio>
+  <details class="ex"><summary>Show an example answer</summary><p>${E(it.model)}</p></details>
+  <label class="self"><input type="checkbox"><span>My answer was as full as the example<small>Answer + reason + extra</small></span></label>
+</fieldset>`;
+let timer = null;
+function startTimer(b) {
+  if (!b) return;
+  if (timer) { clearInterval(timer.id); timer.b.textContent = `⏱ Answer: ${timer.b.dataset.timer} seconds`; timer.b.classList.remove('on', 'up'); if (timer.b === b) { timer = null; return; } }
+  let left = +b.dataset.timer;
+  const tick = () => {
+    if (!b.isConnected) { clearInterval(timer.id); timer = null; return; }
+    if (left <= 0) { clearInterval(timer.id); timer = null; b.classList.remove('on'); b.classList.add('up'); b.textContent = '⏱ Time\'s up – tap to try again'; return; }
+    b.textContent = `⏱ Speak now… ${left} s`; left--;
+  };
+  b.classList.remove('up'); b.classList.add('on');
+  timer = {b, id: setInterval(tick, 1000)}; tick();
+}
+let rec = null;
+async function toggleRec(b) {
+  if (rec) { const r = rec; rec = null; r.mr.stop(); return; }
+  const fs = b.closest('fieldset'), au = fs.querySelector('audio');
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({audio: true});
+    const mr = new MediaRecorder(st), parts = [];
+    mr.ondataavailable = e => parts.push(e.data);
+    mr.onstop = () => {
+      st.getTracks().forEach(t => t.stop());
+      au.src = URL.createObjectURL(new Blob(parts, {type: mr.mimeType || 'audio/webm'})); au.hidden = false;
+      b.classList.remove('on'); b.textContent = '🎙 Record again';
+    };
+    mr.start(); rec = {mr, b}; b.classList.add('on'); b.textContent = '■ Stop recording';
+  } catch (e) { b.textContent = '🎙 Microphone not allowed'; b.disabled = true; }
+}
+
+const norm = s => s.trim().toLowerCase().replace(/[’']/g, "'").replace(/^£/, '').replace(/[.!?,]$/, '').replace(/\s+/g, ' ');
 function check(box) {
-  const key = box.dataset.k, Q = PR[key];
+  stopAudio();
+  if (rec) { rec.mr.stop(); rec = null; }
+  const key = box.dataset.k, Q = PR[key], sp = Q.kind === 'speak';
   let sc = 0;
   Q.items.forEach((it, j) => {
     const fs = box.querySelector(`[data-q="${j}"]`), fb = fs.querySelector('.fb');
+    if (sp) { const c = fs.querySelector('.self input'); if (c.checked) sc++; c.disabled = true; fs.classList.add(c.checked ? 'ok' : 'no'); fs.querySelector('details.ex').open = true; return; }
+    const opts = it.opts || Q.bank;
     let ok, given, right;
-    if (it.opts) {
+    if (opts) {
       const c = fs.querySelector('input:checked'); given = c ? +c.value : -1; ok = given === it.a;
       fs.querySelectorAll('label.op').forEach((lb, m) => { if (m === it.a) lb.classList.add('right'); else if (m === given) lb.classList.add('wrong'); });
-      right = `${LET[it.a]} – ${it.opts[it.a]}`;
+      right = `${LET[it.a]} – ${opts[it.a]}`;
     } else {
       const inp = fs.querySelector('input'); given = norm(inp.value); ok = it.a.some(w => norm(w) === given);
       right = it.a.join(' or ');
@@ -430,19 +583,25 @@ function check(box) {
     fb.hidden = false;
     if (ok) sc++;
   });
+  box.querySelectorAll('details.scr').forEach(d => d.hidden = false);
   saveBest(key, sc);
-  const n = Q.items.length, pk = box.dataset.p, i = ALL.findIndex(a => a.key === pk);
-  const msg = sc === n ? 'Perfect! 🎉' : sc >= n * 0.6 ? 'Good work – read the explanations for the ones you missed.' : 'Keep going – read each explanation, then try again.';
+  const n = Q.items.length, pk = box.dataset.p, i = ALL.findIndex(a => a.key === pk), sn = +box.dataset.n, nx = SETS(pk)[sn];
+  const msg = sp ? (sc === n ? 'Excellent – full answers every time! 🎉' : 'Good practice. Read the examples again, then try the questions you didn\'t tick.')
+    : sc === n ? 'Perfect! 🎉' : sc >= n * 0.6 ? 'Good work – read the explanations for the ones you missed.' : 'Keep going – read each explanation, then try again.';
   box.querySelector('#chk').remove();
   const res = box.querySelector('#res');
-  res.innerHTML = `<div class="score" role="status"><b>${sc} / ${n}</b><p>${msg}</p><p>${E(bestTxt(key))}</p></div>
-    <div class="pn"><button type="button" data-retry="1">↻ Try again</button><button type="button" data-go="${pk}">Back to Part ${ALL[i].x.n}</button></div>`;
+  res.innerHTML = `<div class="score" role="status"><b>${sc} / ${n}</b><p>${msg}</p>${Q.s || Q.items.some(it => it.s) ? '<p>Now read the script to see where each answer was.</p>' : ''}<p>${E(bestTxt(key))}</p></div>
+    <div class="pn"><button type="button" data-retry="1">↻ Try again</button>${nx ? `<button type="button" data-go="${quizHash(pk, sn + 1)}">Next: set ${sn + 1} ›</button>` : `<button type="button" data-go="${pk}">Back to Part ${ALL[i].x.n}</button>`}</div>`;
   res.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#chk')) { check(document.getElementById('qz')); return; }
-  if (e.target.closest('[data-retry]')) { render(); }
+  if (e.target.closest('[data-retry]')) { render(); return; }
+  const pl = e.target.closest('[data-play]'); if (pl) { playFor(pl); return; }
+  const tm = e.target.closest('[data-timer]'); if (tm) { startTimer(tm); return; }
+  const rb = e.target.closest('[data-rec]'); if (rb) { toggleRec(rb); return; }
 });
+document.addEventListener('change', e => { if (e.target.id === 'slow') { slow = e.target.checked; try { localStorage.setItem('ketSlow', slow ? '1' : '0'); } catch (x) {} } });
 // ---------- Writing practice (Parts 6 and 7): task, live word count, checklist, model answer ----------
 // Tasks and model answers are written for this app in the style of the exam; they are not official Cambridge papers.
 const WT = {
@@ -456,6 +615,12 @@ const WT = {
   {s:'Your cousin, Jo, is coming to stay with you next weekend.', i:'Write an email to Jo.', pts:['say what you can do together','tell Jo what to bring','say what time you will meet Jo at the station'],kw:['we can|we could|let\'s|together|go to|play|visit|watch|swim','bring|take|pack|don\'t forget','\\d|o\'?clock|morning|afternoon|evening|noon|midday|half past|quarter'],
    m:'Hi Jo,\nI can\'t wait to see you next weekend! We can go swimming on Saturday and then watch a film. Bring your swimming things and a warm jacket because it\'s cold here. I\'ll meet you at the station at 6 pm.\nLove,\nMaria',
    why:['"and then", "because" connect the ideas.','The answer to "what to bring" gives a reason too.','The time (6 pm) answers the last point exactly.']},
+  {s:'Your English friend, Chris, wants to visit your town next month.', i:'Write an email to Chris.', pts:['say when is the best time to visit','say where Chris can stay','suggest something you can do together'],kw:['week|weekend|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|summer|winter|spring|autumn|best time|come in|come on|\\d','stay|hotel|house|home|flat|room|sleep|hostel','we can|we could|let\'s|together|go to|visit|show you|take you|swim|watch|play'],
+   m:'Hi Chris,\nGreat news! The best time to visit is the last weekend of the month, because there\'s a music festival then. You can stay at my house – we have a spare room. Let\'s go to the beach together and eat fish and chips.\nSee you soon,\nAmir',
+   why:['Each point has its own sentence: when → where to stay → what to do.','"because" gives a reason for the time.','"Let\'s …" is a friendly way to suggest something.']},
+  {s:'You can\'t go to your English class tomorrow.', i:'Write a note to your teacher, Ms Lee.', pts:['say why you can\'t come','ask about the homework','say when you will be back in class'],kw:['because|ill|sick|doctor|dentist|cold|have to|must|appointment|wedding|family|can\'t|cannot','homework|what should|exercise|page|task|send me','back|next|see you|return|monday|tuesday|wednesday|thursday|friday|week|day after'],
+   m:'Dear Ms Lee,\nI\'m sorry, but I can\'t come to class tomorrow because I have to go to the dentist. Could you tell me what the homework is, please? I\'ll do it at home. I\'ll be back in class on Thursday.\nThank you,\nSofia',
+   why:['A polite note to a teacher: "Dear Ms Lee", "Could you …, please?", "Thank you".','"because" explains why, and "Could you" asks politely.','"I\'ll be back … on Thursday" answers the last point exactly.']},
  ]},
  7:{min:35, lo:50, hi:80, kind:'story', tasks:[
   {t:'The picnic', pics:['A family is having a picnic in the park. The sun is shining.','Dark clouds, rain and lightning. The family run with the blanket and basket over their heads.','The family sit on the blanket on the living room floor and eat sandwiches. It is raining outside.'], w:'picnic · park · rain · wet · run home · living room',
@@ -470,6 +635,14 @@ const WT = {
    kw:['made|make|bake|baked|kitchen|table|balloon|put','cat|fell|fall|floor|jump|dropped|knock','shop|bought|buy|bakery|paid|pay|money|new cake'],
    m:'Yesterday was Dad\'s birthday, so Mia made a big chocolate cake. She put it on the kitchen table and went to get the balloons. While she was in the garden, her cat jumped on the table and the cake fell on the floor! Mia was very upset. Then she ran to the shop and bought a new cake. Dad loved it!',
    why:['"While she was…" joins two actions at the same time – a strong A2 structure.','Then · so · and move the story forward.','A short ending sentence (Dad loved it!) finishes the story well.']},
+  {t:'The lost dog', pics:['A boy is walking his dog in the park. A cat is sitting under a tree.','The dog runs after the cat. The boy holds the empty lead and looks worried.','A girl brings the dog back to the boy\'s house. The boy is very happy.'], w:'walk · dog · park · cat · run away · look for · bring back',
+   kw:['dog|walk|park|lead','cat|ran|run|away|lost|look|worried|chase','girl|found|find|brought|bring|back|home|happy|door'],
+   m:'Last Saturday, Jack was walking his dog, Max, in the park. Suddenly, Max saw a cat under a tree and ran after it. Jack looked everywhere, but he couldn\'t find him. He was really worried, so he went home. An hour later, a girl knocked on the door. She was holding Max! Jack was so happy that he thanked her again and again.',
+   why:['A clear beginning, middle and end – one part for each picture.','Past continuous for the background (was walking, was holding), past simple for the actions.','Feelings make it interesting: really worried · so happy.']},
+  {t:'Late for school', pics:['A girl is asleep in bed. The alarm clock says eight o\'clock.','The girl runs to the bus stop, but the bus is leaving.','The girl\'s dad drives her to school in his car.'], w:'alarm clock · sleep · late · run · bus stop · miss the bus · drive',
+   kw:['sleep|slept|bed|alarm|clock|woke|wake|late|eight','bus|ran|run|stop|missed|miss|leaving|left','dad|father|car|drove|drive|lift|school|took'],
+   m:'On Monday morning, Emma\'s alarm clock didn\'t ring, so she slept until eight o\'clock. She jumped out of bed, got dressed quickly and ran to the bus stop. But when she got there, the bus was leaving! She was very upset. Luckily, her dad was driving past, and he took her to school in his car.',
+   why:['Lots of past simple verbs, some irregular: slept · ran · got · took.','Linking words: so · But · when · Luckily.','"was leaving" and "was driving" show what was happening at that moment.']},
  ]},
 };
 const LINK = ['and','but','because','so','or','then','when','while','after','before','also','first','next','later','finally','suddenly','after that','in the end','one day','last','yesterday'];
@@ -737,15 +910,16 @@ document.addEventListener('click', e => {
 });
 
 function render() {
+  stopAudio();
   const h = (location.hash || '#home').slice(1);
   const pp = P.find(p => p.id === h), pi = ALL.findIndex(a => a.key === h);
   let qn = 0;
   const qi = ALL.findIndex(a => SETS(a.key).some((s, n) => quizHash(a.key, n + 1) === h && (qn = n + 1)));
   let tab = 'home';
-  if (qi >= 0) { view.innerHTML = quiz(qi, qn); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Practice${SETS(ALL[qi].key).length > 1 ? ' ' + qn : ''}`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
+  if (qi >= 0) { view.innerHTML = quiz(qi, qn); title.textContent = `${ALL[qi].pp.name} Part ${ALL[qi].x.n} · Set ${qn}`; tab = ALL[qi].pp.id; back.hidden = false; back.dataset.go = ALL[qi].key; }
   else if (pi >= 0) { view.innerHTML = part(pi); title.textContent = `${ALL[pi].pp.name} Part ${ALL[pi].x.n}`; tab = ALL[pi].pp.id; back.hidden = false; back.dataset.go = tab; }
   else if (pp) { view.innerHTML = paper(pp); title.textContent = pp.name; tab = pp.id; back.hidden = false; back.dataset.go = 'home'; }
-  else if (/^w[67]-[1-3]$/.test(h)) { const n = +h[1]; view.innerHTML = write(n, +h[3] - 1); title.textContent = `Writing Part ${n} practice`; tab = 'writing'; back.hidden = false; back.dataset.go = `writing-${n}`; wUpdate(); }
+  else if (/^w[67]-[1-5]$/.test(h)) { const n = +h[1]; view.innerHTML = write(n, +h[3] - 1); title.textContent = `Writing Part ${n} practice`; tab = 'writing'; back.hidden = false; back.dataset.go = `writing-${n}`; wUpdate(); }
   else if (h === 'ask') { view.innerHTML = ask(); title.textContent = 'Ask CLA'; tab = 'ask'; back.hidden = false; back.dataset.go = 'home'; }
   else { view.innerHTML = home(); title.textContent = 'KET Smart'; back.hidden = true; }
   nav.innerHTML = TABS.map(([id, ic, nm]) => `<button data-go="${id}" ${id === tab ? 'aria-current="page"' : ''}><span>${ic}</span>${E(nm)}</button>`).join('');
