@@ -18,7 +18,7 @@ from kokoro_onnx import Kokoro
 SR = 24000
 NARRATOR = 'bf_isabella'
 WOMEN = ['bf_emma', 'bf_alice']
-MEN = ['bm_george', 'bm_lewis', 'bm_daniel']
+MEN = ['bm_lewis', 'bm_daniel']
 # children: a younger-sounding voice, raised a little in pitch (factor), same speed
 GIRL, BOY = ('bf_lily', 1.07), ('bm_fable', 1.13)
 LETTERS = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ay bee see dee ee eff jee aitch eye jay kay ell em en oh pee queue ar ess tee you vee double-you ex why zed'.split()))
@@ -56,7 +56,7 @@ def main(data_path, model, voices):
     sil = lambda sec: np.zeros(int(SR * sec), np.float32)
     manifest = {}
     for n_set, (key, Q) in enumerate(data.items()):
-        cast = {'W': (WOMEN[n_set % 2], 1.0), 'M': (MEN[n_set % 3], 1.0), 'G': GIRL, 'B': BOY}
+        cast = {'W': (WOMEN[n_set % 2], 1.0), 'M': (MEN[n_set % 2], 1.0), 'G': GIRL, 'B': BOY}
 
         def dialogue(lines):
             parts, prev = [], None
