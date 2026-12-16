@@ -223,6 +223,10 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .qz label.op .l{flex:none;font-weight:800;width:18px}
 .qz label.op:has(input:checked){border-color:var(--blue);background:light-dark(#e6efff,#1b2a4a)}
 .qz input.w{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:17px}
+.qz .pics3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.qz .pics3 label.op{flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:6px}
+.qz .pics3 label.op .l{width:auto;display:flex;align-items:center;gap:6px}
+.qz .pics3 img{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
 .qz fieldset.ok{border-color:var(--ok)}.qz fieldset.no{border-color:var(--red)}
 .qz label.op.right{border-color:var(--ok);background:light-dark(#e3f6ea,#17321f)}
 .qz label.op.wrong{border-color:var(--red);background:light-dark(#fde7e7,#3a1d1d)}
@@ -282,6 +286,7 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 
 <script src="practice/reading.js"></script>
 <script src="practice/listening.js"></script>
+<script src="practice/listening-audio.js"></script>
 <script src="practice/speaking.js"></script>
 <script>
 // Learner tally in the top bar: each device counts once (first visit), later visits only read the total.
@@ -454,7 +459,7 @@ function quiz(i, n) {
     <div class="pt"><span class="type" style="background:${pp.col}">${E(pp.name)} Part ${x.n} · Practice set ${n} of ${tot}</span><h2>${E(x.ty)}</h2></div>
     ${setNav(key, n, pp.col)}
     <div class="box tip"><h3>Instructions</h3><p>${E(Q.inst)}</p></div>
-    ${hasAudio(Q) ? audioBar() : ''}
+    ${hasAudio(Q) ? audioBar(Q) : ''}
     ${Q.pics ? `<div class="box spics"><h3>${E(Q.topic || '')}</h3><div class="sp5">${Q.pics.map(([e, w]) => `<figure><div class="em" aria-hidden="true">${e}</div><figcaption>${E(w)}</figcaption></figure>`).join('')}</div></div>` : ''}
     ${Q.s ? `<div class="box play"><button type="button" class="pl" data-play="set" style="--c:${pp.col}"><span class="pi">▶</span><span>Play the recording<small>You hear it twice</small></span></button>${script(Q.s)}</div>` : ''}
     ${(Q.texts || []).map(t => txt(t)).join('')}
@@ -463,6 +468,7 @@ function quiz(i, n) {
       <legend><span class="qn" style="background:${pp.col}">${j + 1}</span>${E(it.q || 'Which sentence is correct?')}</legend>
       ${it.s ? `<button type="button" class="pl sm" data-play="${j}" style="--c:${pp.col}"><span class="pi">▶</span><span>Play<small>You hear it twice</small></span></button>` : ''}
       ${Q.bank ? `<div class="lets">${Q.bank.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span></label>`).join('')}</div>`
+        : it.opts && Q.img ? `<div class="pics3">${it.opts.map((o, m) => `<label class="op"><span class="l"><input type="radio" name="q${j}" value="${m}">${LET[m]}</span><img src="pictures/${Q.img}-${j + 1}-${'abc'[m]}.svg" width="240" height="180" alt="${LET[m]}: ${E(o.replace(/^[^A-Za-z0-9£]+/, ''))}"></label>`).join('')}</div>`
         : it.opts ? it.opts.map((o, m) => `<label class="op"><input type="radio" name="q${j}" value="${m}"><span class="l">${LET[m]}</span><span>${E(o)}</span></label>`).join('')
         : `<input class="w" name="q${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${j + 1}" placeholder="${Q.s ? 'One word, a number, a date or a time' : 'One word'}">`}
       ${it.s ? script(it.s, it.q) : ''}
@@ -475,7 +481,7 @@ function setNav(key, cur, col) {
   return `<div class="setnav" role="group" aria-label="Practice sets">${SETS(key).map((sk, m) => `<button type="button" data-go="${quizHash(key, m + 1)}" style="--c:${col}" ${m + 1 === cur ? 'aria-current="true"' : ''} class="${sk in best ? 'done' : ''}">
     <b>Set ${m + 1}${sk in best ? ' ✓' : ''}</b><small>${sk in best ? `${best[sk]}/${PR[sk].items.length}` : `${PR[sk].items.length} questions`}</small></button>`).join('')}</div>`;
 }
-const PRAC = {reading:'Marked for you, with explanations.', listening:'Your browser reads the recordings aloud. Marked for you, with the script.', speaking:'Hear the examiner, answer out loud, then compare with an example answer.'};
+const PRAC = {reading:'Marked for you, with explanations.', listening:'Recordings with natural British voices, played twice. Marked for you, with the script.', speaking:'Hear the examiner, answer out loud, then compare with an example answer.'};
 const setsBox = (pp, key) => SETS(key).length ? `<div class="box sets"><h3>✍️ Practise here · ${SETS(key).length} sets</h3><p>${PRAC[pp.id] || ''}</p>${setNav(key, 0, pp.col)}</div>` : '';
 
 // ---------- Listening and Speaking: the browser reads scripts aloud (Web Speech API) ----------
@@ -485,7 +491,7 @@ const hasAudio = Q => !!(Q.s || Q.kind === 'speak' || Q.items.some(it => it.s));
 const script = (s, q) => `<details class="scr" ${TTS ? 'hidden' : ''}><summary>Read the script</summary>${q ? `<p><i>${E(q)}</i></p>` : ''}${s.map(([w, t]) => `<p><b>${WHO[w] || w}:</b> ${E(t)}</p>`).join('')}</details>`;
 let slow = false;
 try { slow = localStorage.getItem('ketSlow') === '1'; } catch (e) {}
-const audioBar = () => TTS
+const audioBar = Q => TTS || (Q.kind !== 'speak' && window.KET_AUDIO)
   ? `<div class="abar"><span>🔊 Turn your sound on.</span><label><input type="checkbox" id="slow" ${slow ? 'checked' : ''}> Slower</label></div>`
   : `<div class="box tip"><h3>No sound in this browser</h3><p>This browser can't read aloud. Ask a partner to read the script to you, or try Chrome, Edge or Safari.</p></div>`;
 let voices = [];
@@ -494,19 +500,38 @@ if (TTS) { loadVoices(); TTS.addEventListener && TTS.addEventListener('voicescha
 const FEM = /female|woman|zira|susan|hazel|serena|kate|samantha|karen|moira|tessa|fiona|victoria|libby|sonia|jenny|aria|emma|amy|joanna|salli|kimberly|ivy|natasha|catherine|martha|nicky|allison|ava|susie/i;
 const MAL = /\bmale\b|daniel|george|ryan|guy|david|mark|alex|fred|oliver|arthur|thomas|james|brian|matthew|joey|justin|rishi|aaron|william|liam|gordon|lee|tom\b|reed|rocko|eddy/i;
 function voiceFor(w) {
-  const gb = voices.filter(v => /GB/i.test(v.lang)), pool = gb.length ? gb : voices;
+  // best-sounding voices first: neural "Natural"/"Online" (Edge), Google (Chrome), Premium/Enhanced (Apple)
+  const q = v => /natural|neural|online/i.test(v.name) ? 3 : /premium|enhanced|siri/i.test(v.name) ? 2 : /google/i.test(v.name) ? 1 : 0;
+  const gb = voices.filter(v => /GB/i.test(v.lang)), pool = (gb.length ? gb : voices).slice().sort((x, y) => q(y) - q(x));
   const fem = pool.filter(v => FEM.test(v.name)), mal = pool.filter(v => MAL.test(v.name) && !FEM.test(v.name));
   if (w === 'W' || w === 'G' || w === 'N') return fem[0] || voices.find(v => FEM.test(v.name)) || pool[0];
   return mal[0] || voices.find(v => MAL.test(v.name) && !FEM.test(v.name)) || pool[1] || pool[0];
 }
-const PITCH = {W:1.05, G:1.4, M:0.85, B:1.25, N:1};
-let playTok = 0, playBtn = null;
+const PITCH = {W:1, G:1.15, M:0.95, B:1.1, N:1};
+let playTok = 0, playBtn = null, playEl = null;
+// Recorded audio (audio/listening/*.mp3, natural voices) is used while its script still matches
+// the fingerprint in practice/listening-audio.js; otherwise the browser reads the script aloud.
+const kAudioHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(16); };
+const recFor = (id, intro, lines) => {
+  const A = window.KET_AUDIO || {}, t = (intro ? intro + '\n' : '') + lines.map(([w, x]) => `${w}: ${x}`).join('\n');
+  return A[id] && A[id] === kAudioHash(t) ? `audio/listening/${id}.mp3` : null;
+};
 function stopAudio() {
   playTok++;
+  if (playEl) { playEl.pause(); playEl = null; }
   if (TTS) TTS.cancel();
   if (playBtn) { playBtn.classList.remove('on'); playBtn.querySelector('.pi').textContent = '▶'; playBtn = null; }
 }
 // lines: [['W', 'text'], …]; plays them `times` times, then calls done()
+function playFile(src, btn, fallback) {
+  stopAudio();
+  const tok = playTok, a = new Audio(src);
+  a.preservesPitch = true; a.playbackRate = slow ? 0.85 : 1;
+  playEl = a; playBtn = btn; btn.classList.add('on'); btn.querySelector('.pi').textContent = '■';
+  a.onended = () => { if (tok === playTok) stopAudio(); };
+  a.onerror = () => { if (tok === playTok) fallback(); };
+  const pr = a.play(); if (pr && pr.catch) pr.catch(e => { if (tok === playTok && e.name !== 'AbortError') fallback(); });
+}
 function speak(lines, times, btn, done) {
   stopAudio();
   if (!TTS) return;
@@ -516,7 +541,7 @@ function speak(lines, times, btn, done) {
   all.forEach(([w, t], m) => {
     const u = new SpeechSynthesisUtterance(t);
     const v = voiceFor(w); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-    u.pitch = PITCH[w] || 1; u.rate = slow ? 0.72 : 0.92;
+    u.pitch = PITCH[w] || 1; u.rate = slow ? 0.8 : 1;
     if (m === all.length - 1) u.onend = () => { if (tok !== playTok) return; stopAudio(); if (done) done(); };
     TTS.speak(u);
   });
@@ -524,10 +549,12 @@ function speak(lines, times, btn, done) {
 function playFor(btn) {
   if (btn.classList.contains('on')) { stopAudio(); return; }
   const box = document.getElementById('qz'), Q = PR[box.dataset.k], w = btn.dataset.play;
-  if (w === 'set') return speak(Q.s, 2, btn);
+  const k = box.dataset.k;
+  if (w === 'set') { const f = recFor(`${k}-set`, '', Q.s), tts = () => speak(Q.s, 2, btn); return f ? playFile(f, btn, tts) : tts(); }
   const j = +w, it = Q.items[j];
   if (Q.kind === 'speak') return speak([['N', it.q]], 1, btn, () => startTimer(box.querySelector(`[data-q="${j}"] [data-timer]`)));
-  speak([['N', `Question ${j + 1}. ${it.q}`], ...it.s], 2, btn);
+  const intro = `Question ${j + 1}. ${it.q}`, f = recFor(`${k}-q${j}`, intro, it.s), tts = () => speak([['N', intro], ...it.s], 2, btn);
+  f ? playFile(f, btn, tts) : tts();
 }
 
 // ---------- Speaking: question, timer, recording, example answer, self-check ----------
@@ -616,7 +643,7 @@ document.addEventListener('click', e => {
   const tm = e.target.closest('[data-timer]'); if (tm) { startTimer(tm); return; }
   const rb = e.target.closest('[data-rec]'); if (rb) { toggleRec(rb); return; }
 });
-document.addEventListener('change', e => { if (e.target.id === 'slow') { slow = e.target.checked; try { localStorage.setItem('ketSlow', slow ? '1' : '0'); } catch (x) {} } });
+document.addEventListener('change', e => { if (e.target.id === 'slow') { slow = e.target.checked; if (playEl) playEl.playbackRate = slow ? 0.85 : 1; try { localStorage.setItem('ketSlow', slow ? '1' : '0'); } catch (x) {} } });
 // ---------- Writing practice (Parts 6 and 7): task, live word count, checklist, model answer ----------
 // Tasks and model answers are written for this app in the style of the exam; they are not official Cambridge papers.
 const WT = {
