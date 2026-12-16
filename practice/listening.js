@@ -1,16 +1,19 @@
 // KET Smart – Listening practice sets (original material, A2 Key 2020 format).
-// There is no recorded audio: the browser reads each script aloud with its own voices (Web Speech API).
+// Recordings: audio/listening/*.mp3, made from these scripts with natural voices by tools/make_listening_audio.py.
+// If you change a script, that question falls back to the browser's own voices until you run the tool again.
 // To edit a question: change the script (s), the question (q), the options (opts), the answer (a) or the explanation (why).
 //   s: the script, one line per turn: ['W', 'text'] – W woman · M man · G girl · B boy
 //      Parts 1 and 4 have a script for each question; Parts 2, 3 and 5 have one script for the whole set.
 //   a: for multiple choice, the number of the right option, counting from 0 (A = 0, B = 1, C = 2)
 //   a: for typed answers (Part 2), a list of accepted answers
+//   img (Part 1): the pictures for the options, pictures/l1-SET-QUESTION-a.svg, -b.svg, -c.svg
 //   bank (Part 5): the list A–H; each answer (a) is the number of a word in the bank, counting from 0
 // Keys: 'listening-1' is set 1 for Listening Part 1, 'listening-1-2' is set 2, … 'listening-1-5' is set 5.
 window.KET_PRACTICE = window.KET_PRACTICE || {};
 Object.assign(window.KET_PRACTICE, {
 
 'listening-1': {
+  img: 'l1-1', // pictures/l1-1-QUESTION-a|b|c.svg
   inst: "For each question, listen and choose the correct picture: A, B or C. Press Play – you hear each recording twice.",
   items: [
     {q: "What time does the film start?", s: [
@@ -54,6 +57,7 @@ Object.assign(window.KET_PRACTICE, {
   ]},
 
 'listening-1-2': {
+  img: 'l1-2', // pictures/l1-2-QUESTION-a|b|c.svg
   inst: "For each question, listen and choose the correct picture: A, B or C. Press Play – you hear each recording twice.",
   items: [
     {q: "How much does the T-shirt cost?", s: [
@@ -97,6 +101,7 @@ Object.assign(window.KET_PRACTICE, {
   ]},
 
 'listening-1-3': {
+  img: 'l1-3', // pictures/l1-3-QUESTION-a|b|c.svg
   inst: "For each question, listen and choose the correct picture: A, B or C. Press Play – you hear each recording twice.",
   items: [
     {q: "Which pet has the girl got?", s: [
@@ -140,6 +145,7 @@ Object.assign(window.KET_PRACTICE, {
   ]},
 
 'listening-1-4': {
+  img: 'l1-4', // pictures/l1-4-QUESTION-a|b|c.svg
   inst: "For each question, listen and choose the correct picture: A, B or C. Press Play – you hear each recording twice.",
   items: [
     {q: "Where is the bank?", s: [
@@ -181,6 +187,7 @@ Object.assign(window.KET_PRACTICE, {
   ]},
 
 'listening-1-5': {
+  img: 'l1-5', // pictures/l1-5-QUESTION-a|b|c.svg
   inst: "For each question, listen and choose the correct picture: A, B or C. Press Play – you hear each recording twice.",
   items: [
     {q: "When is the school concert?", s: [
