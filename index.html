@@ -26,9 +26,12 @@ a{color:var(--blue)}button{font:inherit;color:inherit}
 .bar h1{margin:0;font:800 20px/1.2 Inter,sans-serif;flex:1}
 .bar button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:22px;cursor:pointer}
 .bar button[hidden]{display:none}
+.users{flex:none;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font:600 13px/1.2 Inter,sans-serif;white-space:nowrap}
+.users[hidden]{display:none}.users b{font-weight:800;font-variant-numeric:tabular-nums}
+@media (max-width:380px){.users .ul{display:none}}
 main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 </style>
-<header class="bar"><button id="back" aria-label="Back" hidden>‹</button><h1 id="title">KET Smart</h1></header>
+<header class="bar"><button id="back" aria-label="Back" hidden>‹</button><h1 id="title">KET Smart</h1><span id="users" class="users" title="Learners who have used KET Smart" hidden><span aria-hidden="true">👥</span> <b id="usersN"></b> <span class="ul">learners</span></span></header>
 <main id="view"><p>Loading…</p></main>
 
 <style>
@@ -281,6 +284,18 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 <script src="practice/listening.js"></script>
 <script src="practice/speaking.js"></script>
 <script>
+// Learner tally in the top bar: each device counts once (first visit), later visits only read the total.
+(() => {
+  const URL = 'https://abacus.jasoncameron.dev/', KEY = 'ketsmart-cla/learners';
+  let counted = false; try { counted = localStorage.getItem('ketCounted') === '1'; } catch (e) {}
+  fetch(URL + (counted ? 'get/' : 'hit/') + KEY).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    if (typeof d.value !== 'number') return;
+    if (!counted) try { localStorage.setItem('ketCounted', '1'); } catch (e) {}
+    document.getElementById('usersN').textContent = d.value.toLocaleString('en');
+    document.getElementById('users').hidden = false;
+  }).catch(() => {});
+})();
+
 {
 const E = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L = {
