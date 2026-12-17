@@ -919,8 +919,19 @@ function mark(n, tk, raw) {
   if (irr.length >= 2 && !majorIrr) minors.push('irr');
   if (wc < W.min) minors.push('short');
   if (n === 7 && !a.past) minors.push('story');
+  // totally off topic (nothing, or almost nothing, about the task): Content Band 0 "totally irrelevant, target reader
+  // not informed", and the whole answer scores 0, because it is not an answer to this task
+  if ((got === 0 && !sents.some(relevant)) || (got <= 1 && judged.length >= 2 && irr.length * 3 >= judged.length * 2)) {
+    const off = `This is not about the task${irr.length ? ': ' + irr.slice(0, 2).map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ') : ''}.`;
+    R.c.why.push('✗ ' + off, '✗ The target reader is not informed.', 'Band 0: content is totally irrelevant.');
+    R.o.why.push('✗ The writing is off topic, so it is not marked for Organisation.', 'Band 0.');
+    R.l.why.push('✗ The writing is off topic, so it is not marked for Language.', 'Band 0.');
+    R.c.up = n === 6 ? `Answer the task: ${tk.pts.map(E).join(' · ')}.` : 'Write the story shown in the three pictures.';
+    R.o.up = R.l.up = 'First write about the task, then mark it again.';
+    return R;
+  }
   let c;
-  if (got === 0) c = sents.some(relevant) ? 1 : 0;
+  if (got === 0) c = 1;
   else if (got === 1) c = majorIrr ? 1 : 2;
   else if (got === 2) c = majorIrr ? 2 : minors.length ? 3 : 4;
   else c = majorIrr ? 3 : wc < W.min * 0.5 ? 3 : minors.length >= 2 ? 3 : minors.length ? 4 : 5;
