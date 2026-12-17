@@ -8,8 +8,10 @@ until you run this again.
 
   pip install kokoro-onnx soundfile numpy
   # model files: https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0)
-  node -e 'global.window={};require("./practice/listening.js");console.log(JSON.stringify(window.KET_PRACTICE))' > /tmp/listening.json
+  node -e 'global.window={};require("./practice/listening.js");require("./practice/listening-round2.js");console.log(JSON.stringify(window.KET_PRACTICE))' > /tmp/listening.json
   python tools/make_listening_audio.py /tmp/listening.json /path/to/kokoro-v1.0.onnx /path/to/voices-v1.0.bin
+
+Recordings whose script has not changed since the last run (same fingerprint, MP3 already there) are kept as they are.
 """
 import json, os, re, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
@@ -54,7 +56,11 @@ def main(data_path, model, voices):
         return cache[key]
 
     sil = lambda sec: np.zeros(int(SR * sec), np.float32)
-    manifest = {}
+    manifest, old = {}, {}
+    man_path = os.path.join(root, 'practice', 'listening-audio.js')
+    if os.path.exists(man_path):
+        m = re.search(r'window\.KET_AUDIO = (\{.*\});', open(man_path, encoding='utf-8').read(), re.S)
+        old = json.loads(m.group(1)) if m else {}
     for n_set, (key, Q) in enumerate(data.items()):
         cast = {'W': (WOMEN[n_set % 2], 1.0), 'M': (MEN[n_set % 2], 1.0), 'G': GIRL, 'B': BOY}
 
@@ -78,6 +84,8 @@ def main(data_path, model, voices):
             text = (intro + '\n' if intro else '') + '\n'.join(f'{w}: {t}' for w, t in lines)
             fid = f'{key}-{name}'
             manifest[fid] = fingerprint(text)
+            if old.get(fid) == manifest[fid] and os.path.exists(os.path.join(out, fid + '.mp3')):
+                continue  # script unchanged: keep the recording
             once = dialogue(lines)
             parts = [sil(0.3)]
             if intro:
@@ -90,7 +98,7 @@ def main(data_path, model, voices):
                                 '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '40k',
                                 os.path.join(out, fid + '.mp3')], check=True)
             print(fid, round(len(wav) / SR, 1), 's', flush=True)
-    with open(os.path.join(root, 'practice', 'listening-audio.js'), 'w', encoding='utf-8') as f:
+    with open(man_path, 'w', encoding='utf-8') as f:
         f.write('// Made by tools/make_listening_audio.py: one fingerprint per recording in audio/listening/.\n'
                 '// A recording plays only while its script still matches; otherwise the browser reads the script.\n'
                 'window.KET_AUDIO = ' + json.dumps(manifest, indent=0) + ';\n')
