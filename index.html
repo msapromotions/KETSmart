@@ -80,8 +80,9 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .chip.no{border-color:light-dark(#e57373,#c25555);background:light-dark(#fde4e4,#3a1c1c)}
 .chip.no small{color:var(--ink)}
 .sc .key{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;font-size:13px;color:var(--soft)}
-.sc .key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-left:6px}
-.sc .key i:first-child{margin-left:0}
+.sc .key{column-gap:12px}
+.sc .key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sc .key i{display:inline-block;width:14px;height:14px;border-radius:4px}
 .sc .key .kr{background:light-dark(#fde4e4,#3a1c1c);border:1px solid light-dark(#e57373,#c25555)}
 .sc .key .ky{background:light-dark(#fff3c4,#3a3115);border:1px solid light-dark(#e0a800,#d9b23a)}
 .sc .key .kg{background:light-dark(#e3f6ea,#17321f);border:1px solid var(--ok)}
@@ -432,7 +433,7 @@ function chip(pp, x) {
   return `<button class="chip${lt === 'green' ? ' done' : lt === 'yellow' ? ' go' : ' no'}" data-go="${k}" aria-label="${E(pp.name)} Part ${x.n}: ${lt === 'green' ? 'complete' : lt === 'yellow' ? 'in progress' : 'not started'}, ${sub}">
     <b><span class="cn" style="background:${pp.col}">${x.n}</span>${lt === 'green' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</b><small>${sub}</small></button>`;
 }
-const scores = () => `<section class="sc"><h3>Your parts</h3><p class="key"><i class="kr"></i>Not started <i class="ky"></i>Started <i class="kg"></i>Complete (video + all practice)</p>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
+const scores = () => `<section class="sc"><h3>Your parts</h3><p class="key"><span><i class="kr"></i>Not started</span><span><i class="ky"></i>Started</span><span><i class="kg"></i>Complete: video + all practice</span></p>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
   <div class="chips">${pp.parts.map(x => chip(pp, x)).join('')}</div></div>`).join('')}</section>`;
 // e.g. " · 3 of 5 sets done · best 6/6"
 const setSum = k => { const d = SETS(k).filter(s => s in best); if (!d.length) return SETS(k).length ? ` · ${SETS(k).length} practice sets` : ''; const top = d.sort((a, b) => best[b] / PR[b].items.length - best[a] / PR[a].items.length)[0]; return ` · ${d.length} of ${SETS(k).length} sets done · best ${best[top]}/${PR[top].items.length}`; };
