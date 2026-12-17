@@ -794,12 +794,12 @@ function autoChecks(n, s) {
   const txt = s.trim(), words = txt.toLowerCase().match(/[a-z']+/g) || [];
   const links = new Set((txt.match(LINKRE) || []).map(w => w.toLowerCase()));
   const sents = txt.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x));
-  const punct = txt.length > 0 && /[.!?,]$|^[A-Z][a-z]+$/.test(txt.split('\n').pop().trim()) && !/(^|\s)i(\s|')/.test(txt) && sents.every(x => !/^[a-z]/.test(x));
+  const punct = txt.length > 0 && /[.!?,]$|^[A-Z][a-z]+( [A-Z][a-z]+)?$/.test(txt.split('\n').pop().trim()) && !/(^|\s)i(\s|')/.test(txt) && sents.every(x => !/^[a-z]/.test(x));
   const c = {len: wcount(txt) >= WT[n].min, links: links.size >= 2, punct};
   if (n === 6) {
     c.open = /^(hi|hello|dear|hey)\b/i.test(txt);
     const lines = txt.split('\n').map(x => x.trim()).filter(Boolean);
-    c.close = lines.length > 1 && (/\b(love|bye|see you|best wishes|thanks|thank you|from|regards|take care|write soon)\b/i.test(lines.slice(-2).join(' ')) || /^[A-Z][a-z]+$/.test(lines[lines.length - 1]));
+    c.close = lines.length > 1 && (/\b(love|bye|see you|best wishes|thanks|thank you|from|regards|take care|write soon)\b/i.test(lines.slice(-2).join(' ')) || /^[A-Z][a-z]+( [A-Z][a-z]+)?$/.test(lines[lines.length - 1]));
   } else {
     c.past = words.filter(w => (/[a-z]{2,}ed$/.test(w) && w !== 'need') || IRREG.includes(w)).length >= 3;
     c.cont = /\b(was|were)\s+\w+ing\b/i.test(txt);
@@ -822,84 +822,171 @@ function checklist(n, tk) {
 }
 function hl(s) { return E(s).replace(LINKRE, '<mark>$1</mark>'); }
 
-// ---------- Marking out of 15 with the A2 Key writing assessment scale ----------
-// Each part is marked for Content, Organisation and Language, 0–5 each. The descriptors for bands 5, 3, 1 and 0
-// are from the Cambridge English A2 Key assessment scale; bands 4 and 2 share features of the bands either side.
-// The app gives an estimate from what it can check in the text; the student or teacher can change any band.
+// ---------- Marking out of 15, strictly with the A2 Key writing assessment scale ----------
+// Parts 6 and 7 are each marked for Content, Organisation and Language, 0–5 each. The descriptors for bands 5, 3, 1 and 0
+// are the Cambridge English A2 Key assessment scale; bands 4 and 2 share features of the bands either side.
+// mark() gives each band only from what the descriptors (and Cambridge's A2 Key teacher guide and writing checklist) ask for:
+//  Content: all three points / pictures (with the right function), everything relevant, target reader informed.
+//    One point missing with everything else relevant is Band 4, as in the teacher guide's worked example.
+//  Organisation: basic linking words make Band 3; cohesive devices (time words, referencing), correct punctuation
+//    and the form of the text (email: greeting and sign-off; story: order words) lift it to Band 5.
+//  Language: everyday vocabulary and simple grammatical forms, and how far errors get in the way of meaning.
+// The app can only check what is in the text, so the mark is an estimate: the student or teacher can change any band.
 const RUB = [
  {id:'c', name:'Content', b:{5:'All content is relevant to the task. Target reader is fully informed.', 3:'Minor irrelevances and/or omissions may be present. Target reader is on the whole informed.', 1:'Irrelevances and misinterpretation of task may be present. Target reader is minimally informed.', 0:'Content is totally irrelevant. Target reader is not informed.'}},
  {id:'o', name:'Organisation', b:{5:'Text is connected and coherent, using basic linking words and a limited number of cohesive devices.', 3:'Text is connected using basic, high-frequency linking words.', 1:'Production unlikely to be connected, though punctuation and simple connectors (i.e. "and") may on occasion be used.', 0:'Performance below Band 1.'}},
  {id:'l', name:'Language', b:{5:'Uses everyday vocabulary generally appropriately, while occasionally overusing certain lexis. Uses simple grammatical forms with a good degree of control. While errors are noticeable, meaning can still be determined.', 3:'Uses basic vocabulary reasonably appropriately. Uses simple grammatical forms with some degree of control. Errors may impede meaning at times.', 1:'Produces basic vocabulary of isolated words and phrases. Produces few simple grammatical forms with only limited control.', 0:'Performance below Band 1.'}},
 ];
 const bandTxt = (r, n) => r.b[n] || `Shares features of Bands ${n - 1} and ${n + 1}.`;
-const COH = ['because','so','when','while','then','after that','suddenly','in the end','finally','first','next','later','before','after','but','also'];
-// common A2 mistakes the app can spot; each one found costs nothing alone but shows in the feedback
+// basic, high-frequency linking words (Band 3) and cohesive devices: sequencers and referencing words (Band 5)
+const BASIC = ['and', 'but', 'because', 'so', 'or', 'then'];
+const SEQ = ['first','next','later','finally','suddenly','after that','in the end','one day','when','while','before','after','also','luckily','at last','soon'];
+const REFW = ['it','they','them','their','this','that','these','those','there','he','him','his','she','her','one','we','us','our'];
+const SEQRE = new RegExp('\\b(' + SEQ.slice().sort((a, b) => b.length - a.length).join('|') + ')\\b', 'gi');
+const DAYS = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday';
+const SUBJ3 = '(?<!\\b(?:does|did|do|can|could|will|would|should|must|might|may|let|make|to|doesn\'t|didn\'t|don\'t|can\'t|won\'t)\\s)\\b(he|she|it)';
+const BE_BASE = /\b(is|are|am|was|were)\s+(shine|go|come|play|run|eat|rain|swim|sit|walk|cry|laugh|watch|make|take|get|have|do|write|read|look)\b/i;
+// common A2 grammar and word mistakes the app can find
 const ERRS = [
  [/(^|[\s(])i(?=[\s',.!?]|$)/m, '"i" should be "I".'],
- [/\b(did|didn'?t|did not)\s+\w+ed\b/i, 'After did / didn\'t use the base verb: "didn\'t go", not "didn\'t went".'],
- [/\b(didn'?t|did not)\s+(went|saw|came|ran|took|gave|made|had|ate|fell|broke|bought)\b/i, 'After didn\'t use the base verb: "didn\'t go", not "didn\'t went".'],
- [/\b(he|she|it)\s+(don'?t|have|go|want|like|say)\b/i, 'He / she / it needs -s or doesn\'t: "she goes", "he doesn\'t".'],
- [/\bmore\s+\w+er\b/i, 'Don\'t use "more" with -er: "better", not "more better".'],
- [/\b(can|will|must|should)\s+to\b/i, 'No "to" after can / will / must: "I can come".'],
+ [/\b(did|didn'?t|did not)\s+(\w+ed|went|saw|came|ran|took|gave|made|had|ate|fell|broke|bought|got)\b/i, 'After did / didn\'t use the base verb: "didn\'t go", not "didn\'t went".'],
+ [new RegExp(SUBJ3 + '\\s+(don\'?t|have|go|want|like|say|do|need|come|live|play|love|eat|watch|rain|start|look|run|see|get|make|take|sit|walk|fall|break)\\b', 'i'), 'He / she / it needs -s or doesn\'t: "she goes", "he doesn\'t".'],
+ [/\b(they|we|you)\s+(is|was)\b|\bi\s+(is|are)\b|\b(he|she)\s+(are|were)\b/i, 'Check the verb "be": "they were", "I am", "she was".'],
+ [/\b(more\s+\w+er|most\s+\w+est)\b/i, 'Don\'t use "more" with -er or "most" with -est: "better", not "more better".'],
+ [/\b(want|wants|need|needs|decided|started|would like|'d like)\s+(go|come|see|play|eat|meet|watch|buy|visit|do|make|have|get|swim|ride|stay)\b/i, 'Use "to" before the next verb: "I want to go".'],
+ [/\b(can|could|will|would|should|must)\s+to\b/i, 'No "to" after can / will / must: "I can come".'],
+ [/\b(can|could|will|would|should|must|to)\s+(went|saw|came|ate|took|gave|made|bought|ran|got)\b/i, 'Use the base verb after can / will / to: "to go", not "to went".'],
  [/\b(\w+)\s+\1\b/i, 'A word is repeated twice in a row.'],
+ [/\ban\s+(?!hour|honest|honour)[bcdfgjklmnpqrstvwxyz]/i, 'Use "a" before a consonant sound: "a book".'],
+ [/\ba\s+(?!one|once|uni|use|eu)[aeiou]\w/i, 'Use "an" before a vowel sound: "an apple".'],
+ [new RegExp('\\b(in|at)\\s+(' + DAYS + ')\\b', 'i'), 'Use "on" with days: "on Saturday".'],
+ [/\b(go|goes|going|went|come|came|coming)\s+to\s+home\b/i, 'Say "go home", not "go to home".'],
+ [BE_BASE, 'After am / is / was use -ing: "the sun is shining", not "is shine".'],
+ [/\b(am|is|are)\s+agree\b/i, 'Say "I agree", not "I am agree".'],
+ [/\bthe\s+(my|your|his|her|our|their)\b/i, 'Don\'t use "the" with my / your: "my friend".'],
+ [/\bvery\s+(like|love|enjoy|want)\b/i, 'Say "I really like" or "I like … very much".'],
 ];
+// common A2 spelling slips: the A2 scale accepts noticeable errors only while the meaning is clear
+const SPELL = {becuase:'because', beacuse:'because', becouse:'because', becaus:'because', freind:'friend', frend:'friend', freinds:'friends', beautifull:'beautiful', beatiful:'beautiful', realy:'really', tommorow:'tomorrow', tomorow:'tomorrow', tommorrow:'tomorrow', untill:'until', wich:'which', wellcome:'welcome', intresting:'interesting', diffrent:'different', recieve:'receive', alot:'a lot', finaly:'finally', suddently:'suddenly', sudenly:'suddenly', buyed:'bought', goed:'went', runned:'ran', eated:'ate', catched:'caught', falled:'fell', taked:'took', thinked:'thought', writed:'wrote', teached:'taught', swimed:'swam', stoped:'stopped', plaied:'played', studing:'studying', comming:'coming', hapy:'happy', happend:'happened', thier:'their', writting:'writing', begining:'beginning', dont:'don\'t', cant:'can\'t', didnt:'didn\'t', doesnt:'doesn\'t', isnt:'isn\'t', wasnt:'wasn\'t', im:'I\'m', wont:'won\'t', whit:'with', wiht:'with', becase:'because', allways:'always', everytime:'every time', familly:'family', wether:'weather', thnks:'thanks', "thank's":'thanks', pls:'please', u:'you', ur:'your'};
+// the simple grammatical forms an A2 answer can show
+const FORMS = [
+ ['past simple', l => (l.match(/\b[a-z]{2,}ed\b/g) || []).filter(w => !/(need|feed|speed|bed|red|seed)$/.test(w)).length + (l.match(new RegExp('\\b(' + IRREG.join('|') + ')\\b', 'g')) || []).length >= 2],
+ ['past continuous', l => /\b(was|were)\s+\w+ing\b/.test(l)],
+ ['present simple', l => /\b(i|you|we|they)\s+(like|love|have|want|need|live|go|play|think|know|eat|get)\b|\b(he|she|it)\s+\w+s\b|\b(is|are|am|'m|'re)\b/.test(l)],
+ ['present continuous', l => /\b(am|is|are|'m|'re|'s)\s+\w+ing\b/.test(l)],
+ ['future (will / going to)', l => /\b(will|'ll|won't)\s+\w+|\bgoing to\s+\w+/.test(l)],
+ ['can / could', l => /\b(can|could|can't|couldn't)\s+\w+/.test(l)],
+ ['would like / would you', l => /\bwould\s+(like|you|love)\b|\b'd\s+(like|love)\b/.test(l)],
+ ['suggestions (let\'s / shall we / why don\'t)', l => /\blet's\b|\bshall we\b|\bwhy don't\b/.test(l)],
+ ['questions', l => /\?/.test(l)],
+ ['reasons and time clauses (because / when / if)', l => /\b(because|when|while|if)\b/.test(l)],
+ ['comparatives and superlatives', l => /\b\w+(er|est)\s+than\b|\bthe\s+(best|worst|\w+est|most\s+\w+)\b|\bmore\s+\w+\s+than\b/.test(l)],
+ ['present perfect / past perfect', l => /\b(have|has|had|'ve|'d)\s+(been|\w+ed|seen|done|gone|got|made|taken|eaten|lost|forgotten|bought|found)\b/.test(l)],
+ ['there is / there was', l => /\bthere\s+(is|are|was|were|'s)\b/.test(l)],
+ ['negatives', l => /n't\b|\bnot\b|\bnever\b/.test(l)],
+ ['verb + to + verb', l => /\b(want|wanted|decided|started|began|tried|need|needed|like|liked|would like|forgot|going|went|came)\s+to\s+(?!the\b|a\b|an\b|my\b|his\b|her\b|their\b|our\b|your\b|school\b|bed\b|town\b|work\b)[a-z]+/.test(l)],
+];
+const STOP = new Set('about after again also because been before being from have here into just like more much need next only other over said same some such than that their them then there these they this those through very want were what when where which while will with would your yours write email note friend english tell says ask asks'.split(' '));
+const stem = w => w.slice(0, 4);
 function mark(n, tk, raw) {
   const s = raw.replace(/[’‘]/g, "'"), txt = s.trim(), W = WT[n], wc = wcount(txt);
   const lw = txt.toLowerCase(), words = lw.match(/[a-z']+/g) || [];
   const a = autoChecks(n, txt);
-  const sents = txt.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x));
-  const links = [...new Set((txt.match(LINKRE) || []).map(w => w.toLowerCase()))];
-  const coh = links.filter(w => COH.includes(w));
-  const what = n === 6 ? 'point' : 'picture', what2 = n === 6 ? tk.pts : ['Picture 1', 'Picture 2', 'Picture 3'];
-  const hit = tk.kw.map(k => new RegExp('\\b(' + k + ')', 'i').test(lw));
-  const got = hit.filter(Boolean).length, miss = what2.filter((x, j) => !hit[j]);
   const R = {c:{n:0, why:[], up:''}, o:{n:0, why:[], up:''}, l:{n:0, why:[], up:''}};
   if (wc < 3) {
-    R.c.why.push('There is not enough writing to mark.'); R.o.why.push('There is not enough writing to mark.'); R.l.why.push('There is not enough writing to mark.');
-    R.c.up = R.o.up = R.l.up = `Write at least ${W.min} words.`;
+    ['c', 'o', 'l'].forEach(x => { R[x].why.push('There is not enough writing to mark, so this is Band 0.'); R[x].up = `Write at least ${W.min} words.`; });
     return R;
   }
-  // Content: are all three points / pictures there, and is it long enough to inform the reader?
-  let c = got === 3 ? 5 : got === 2 ? 3 : got === 1 ? 2 : 1;
-  if (got === 3 && wc < W.min) c = wc >= W.min * 0.7 ? 4 : 3;
-  if (wc < W.min * 0.5) c = Math.min(c, 2);
-  if (n === 6 && c === 5 && !(a.open && a.close)) c = 4;
+  // the body: in an email or note, the greeting line and the sign-off are left out of the relevance and sentence checks
+  let lines = txt.split('\n').map(x => x.trim()).filter(Boolean);
+  if (n === 6) {
+    if (lines.length > 1 && /^(hi|hello|dear|hey)\b[^.!?]{0,30}[,!]?$/i.test(lines[0])) lines = lines.slice(1);
+    while (lines.length > 1 && (/^[A-Z][a-z]+( [A-Z][a-z]+)?[.!]?$/.test(lines[lines.length - 1]) || /^(love|bye|see you|best wishes|thanks|thank you|from|regards|take care|write soon|all the best|cheers)\b[^.]{0,25}$/i.test(lines[lines.length - 1]))) lines = lines.slice(0, -1);
+  }
+  const sents = lines.join('\n').split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x));
+  // ----- Content -----
+  const what = n === 6 ? 'point' : 'picture', what2 = n === 6 ? tk.pts : ['Picture 1', 'Picture 2', 'Picture 3'];
+  const kwRe = tk.kw.map(k => new RegExp('\\b(' + k + ')', 'i'));
+  const hit = kwRe.map(r => r.test(lw));
+  const got = hit.filter(Boolean).length, miss = what2.filter((x, j) => !hit[j]);
+  const taskText = [tk.s, tk.i, ...(tk.pts || []), ...(tk.pics || []), tk.w, tk.t, ...tk.kw].filter(Boolean).join(' ').toLowerCase();
+  const taskStems = new Set((taskText.match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w)).map(stem));
+  const relevant = x => kwRe.some(r => r.test(x)) || (x.toLowerCase().match(/[a-z]{4,}/g) || []).some(w => !STOP.has(w) && taskStems.has(stem(w)));
+  const judged = sents.filter(x => wcount(x) >= 5), irr = judged.filter(x => !relevant(x));
+  // the app can't be sure that one sentence is off the task, so one is only flagged; two or more are an irrelevance
+  const majorIrr = irr.length >= 2 && irr.length * 2 >= judged.length;
+  const minors = [];
+  if (irr.length >= 2 && !majorIrr) minors.push('irr');
+  if (wc < W.min) minors.push('short');
+  if (n === 7 && !a.past) minors.push('story');
+  let c;
+  if (got === 0) c = sents.some(relevant) ? 1 : 0;
+  else if (got === 1) c = majorIrr ? 1 : 2;
+  else if (got === 2) c = majorIrr ? 2 : minors.length ? 3 : 4;
+  else c = majorIrr ? 3 : wc < W.min * 0.5 ? 3 : minors.length >= 2 ? 3 : minors.length ? 4 : 5;
+  // under half the word count, the reader can't be on the whole informed unless all three points are there
+  if (got < 3 && wc < W.min * 0.5) c = Math.min(c, 2);
   R.c.n = c;
-  R.c.why.push(got === 3 ? `All three ${what}s are there.` : `${got} of 3 ${what}s found. Missing: ${miss.map(E).join(' · ')}.`);
-  R.c.why.push(wc >= W.min ? `${wc} words – long enough (${W.min}+).` : `${wc} words – under ${W.min}, so the reader may not be fully informed.`);
-  if (n === 6 && !(a.open && a.close)) R.c.why.push('An email or note needs a greeting and an ending with your name.');
-  R.c.up = c === 5 ? 'Keep every sentence about the task.' : got < 3 ? `Write about every ${what}: ${miss.map(E).join(' · ')}.` : wc < W.min ? `Add more detail: aim for ${W.lo}–${W.hi} words.` : 'Add a greeting and an ending.';
-  // Organisation: linking words, cohesive devices, sentences, punctuation
-  // in an email or note the greeting and the ending also hold the text together
-  const feat = links.length + (n === 6 ? !!a.open + !!a.close : 0), frame = n === 6 ? a.open && a.close : a.time;
-  let o = 1;
-  if (feat >= 1) o = 2;
-  if (feat >= 2 && sents.length >= 2) o = 3;
-  if (feat >= 3 && sents.length >= 3 && a.punct && frame) o = 4;
-  if (o === 4 && coh.length >= (n === 6 ? 1 : 2)) o = 5;
+  R.c.why.push(got === 3 ? `✓ All three ${what}s are there.` : `✗ ${got} of 3 ${what}s found. Missing: ${miss.map(E).join(' · ')}.`);
+  if (irr.length) R.c.why.push(`${irr.length === 1 ? '? Check this sentence is about the task' : '✗ These sentences do not seem to be about the task'}: ${irr.map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ')}`);
+  else R.c.why.push('✓ All the content is about the task.');
+  R.c.why.push(wc >= W.min ? `✓ ${wc} words (${W.min} or more).` : `✗ ${wc} words: under ${W.min}, so the reader is not fully informed.`);
+  if (n === 7 && !a.past) R.c.why.push('✗ It does not read as a story in the past.');
+  R.c.why.push(c === 5 ? 'Band 5: the target reader is fully informed.' : c === 4 ? 'Band 4: between "fully informed" (5) and "on the whole informed" (3).' : c === 3 ? 'Band 3: minor omissions or irrelevances; the reader is on the whole informed.' : c === 2 ? 'Band 2: between "on the whole informed" (3) and "minimally informed" (1).' : c === 1 ? 'Band 1: the reader is minimally informed.' : 'Band 0: the content is not about the task.');
+  R.c.up = got < 3 ? `Write about every ${what}: ${miss.map(E).join(' · ')}.` : irr.length >= 2 ? 'Take out the sentences that are not about the task.' : wc < W.min ? `Add more detail: aim for ${W.lo}–${W.hi} words.` : n === 7 && !a.past ? 'Tell the story in the past: went · saw · was …ing.' : 'Keep every sentence about the task.';
+  // ----- Organisation -----
+  const bl = lines.join('\n').toLowerCase(); // the body, without the greeting and sign-off
+  const basic = [...new Set((bl.match(new RegExp('\\b(' + BASIC.join('|') + ')\\b', 'g')) || []))];
+  const seq = [...new Set((bl.match(SEQRE) || []))].filter(w => !BASIC.includes(w));
+  // referencing words (it · they · there · she …) that point back to something already said
+  const refUses = (bl.match(new RegExp('\\b(' + REFW.join('|') + ')\\b', 'g')) || []).length;
+  const refs = REFW.filter(w => new RegExp('\\b' + w + '\\b').test(bl));
+  const devices = seq.length + (refUses >= 3 ? 2 : refUses >= 1 ? 1 : 0);
+  const form = n === 6 ? a.open && a.close : a.time;
+  let o;
+  if (sents.length < 2 && wc < 10) o = basic.length ? 1 : 0;
+  else if (!basic.length && !seq.length && refUses < 2) o = 1; // a series of sentences
+  else if (!basic.length || (basic.length + seq.length === 1 && basic[0] === 'and' && refUses < 2)) o = 2;
+  else {
+    const f5 = [devices >= 1, a.punct, form].filter(Boolean).length;
+    o = f5 === 3 ? 5 : f5 === 2 ? 4 : 3;
+  }
   R.o.n = o;
-  R.o.why.push(links.length ? `Linking words: ${links.map(E).join(' · ')}.` : 'No linking words found.');
-  R.o.why.push(`${sents.length} sentence${sents.length === 1 ? '' : 's'}${a.punct ? ', with capital letters and full stops.' : '. Check capital letters and full stops.'}`);
-  if (n === 7 && !a.time) R.o.why.push('No time words to show the order of the story.');
-  R.o.up = o === 5 ? 'Well connected. Keep using a mix of linking words.' : n === 6 ? 'Join ideas with because · so · but · then, and start and finish like a real email.' : 'Use time words (One day · Then · Suddenly · In the end) and join ideas with because · so · when · while.';
-  // Language: range of vocabulary and grammar, and control (mistakes the app can find)
-  const uniq = new Set(words).size / Math.max(words.length, 1), longW = new Set(words.filter(w => w.length >= 7)).size;
-  const past = words.filter(w => (/[a-z]{2,}ed$/.test(w) && w !== 'need') || IRREG.includes(w)).length;
-  const forms = n === 6
-    ? [/\b(will|'ll)\b/, /\bgoing to\b/, /\b(can|could)\b/, /\bwould like\b|\bwould you\b/, /\blet's\b/, /\b(was|were|did)\b|\w+ed\b/, /\b(because|so|when|if)\b/].filter(r => r.test(lw)).length
-    : [past >= 3, a.cont, /\b(when|while|because|so)\b/.test(lw), /\b(had|has|have)\s+\w+(ed|en)\b/.test(lw), /\b(very|really|so)\s+\w+/.test(lw)].filter(Boolean).length;
+  R.o.why.push(basic.length ? `✓ Basic linking words: ${basic.map(E).join(' · ')}.` : '✗ No basic linking words (and · but · because · so · then): it reads as a series of sentences.');
+  R.o.why.push(devices >= 1 ? `✓ Cohesive devices: ${[...seq, ...(refUses >= 1 ? ['referencing words (' + refs.slice(0, 4).join(', ') + ')'] : [])].map(E).join(' · ')}.` : `✗ No cohesive devices: add time words and words like it · they · there · this.`);
+  R.o.why.push(a.punct ? '✓ Capital letters and full stops are used correctly.' : '✗ Check capital letters and full stops.');
+  if (n === 6) R.o.why.push(form ? '✓ It opens with a greeting and closes with a sign-off and a name.' : '✗ An email or note needs a greeting (Hi …,) and a sign-off with your name.');
+  else R.o.why.push(form ? '✓ Time and order words show how the pictures connect.' : '✗ No time or order words to connect the pictures.');
+  R.o.why.push(o === 5 ? 'Band 5: connected and coherent, with basic linking words and some cohesive devices.' : o === 4 ? 'Band 4: connected with linking words, with some Band 5 features.' : o === 3 ? 'Band 3: connected using basic, high-frequency linking words.' : o === 2 ? 'Band 2: between Band 3 and Band 1; only one or two simple connections.' : o === 1 ? 'Band 1: not really connected; only simple connectors like "and".' : 'Band 0: below Band 1.');
+  R.o.up = o === 5 ? 'Well connected. Keep using a mix of linking words.' : basic.length < 2 ? 'Join your ideas with and · but · because · so.' : n === 6 ? 'Add cohesive devices (then · after that · it · there), check punctuation, and start and finish like a real email.' : 'Use time words (One day · Then · Suddenly · In the end), words like he · she · it · they, and check punctuation.';
+  // ----- Language -----
   const errs = [...new Set(ERRS.filter(([r]) => r.test(s)).map(([, m]) => m))];
-  let l = 1;
-  if (wc >= 15 && sents.length >= 2) l = 2;
-  if (l === 2 && uniq >= 0.45 && (n === 6 ? forms >= 2 : past >= 3)) l = 3;
-  if (l === 3 && forms >= 2 && longW >= 2) l = 4;
-  if (l === 4 && forms >= 3 && longW >= 4) l = 5;
-  l = Math.max(1, l - (errs.length >= 3 ? 2 : errs.length === 2 ? 1 : 0));
+  const slips = [...new Set(words.filter(w => SPELL[w]))];
+  if (slips.length) errs.push(`Spelling: ${slips.map(w => `${w} → ${SPELL[w]}`).join(' · ')}.`);
+  if (sents.some(x => /^[a-z]/.test(x))) errs.push('Start every sentence with a capital letter.');
+  // a story not in the past is a tense error all through the text, so it counts as two
+  if (n === 7 && !a.past) errs.push('The story is not told in the past: use went · saw · was …ing.');
+  const nErr = errs.length - (slips.length ? 1 : 0) + slips.length + (n === 7 && !a.past ? 1 : 0);
+  const verb = new RegExp('\\b(am|is|are|was|were|be|been|have|has|had|do|does|did|can|could|will|would|shall|should|must|may|might|let\'s|\\w+\'(m|s|re|ve|ll|d)|' + IRREG.join('|') + ')\\b|\\b(i|you|we|they|he|she|it|people|everyone)\\s+[a-z]+|\\b[a-z]{3,}ed\\b|\\b(like|love|want|go|play|eat|live|need|get|make|see|know|think|come|look|meet|feel|watch|work|have|say|take|give|buy|help|stay|bring)(s|es)?\\b', 'i');
+  // short exclamations and questions like "Great news!" or "Guess what?" are not counted as unfinished sentences
+  const longS = sents.filter(x => wcount(x) > 3 || !/[!?]$/.test(x)), base = longS.length ? longS : sents;
+  const full = base.filter(x => verb.test(x)).length, share = base.length ? full / base.length : 0;
+  const forms = FORMS.filter(([, f]) => f(lw)).map(([nm]) => nm);
+  let l;
+  // Band 5 asks for a good degree of control (errors noticeable, meaning clear), Band 3 some control (errors may
+  // impede meaning at times), Band 1 isolated words and phrases with few simple forms and limited control
+  if (wc < 10 || share < 0.5 || nErr >= 7 || (forms.length <= 1 && nErr >= 3)) l = 1;
+  else if (nErr >= 5) l = 2;
+  else if (nErr >= 3) l = 3;
+  else if (nErr <= 1 && share >= 0.8 && forms.length >= 2) l = 5;
+  else l = 4;
   R.l.n = l;
-  R.l.why.push(n === 7 ? `${past} past-tense verb${past === 1 ? '' : 's'}${a.cont ? ', including the past continuous' : ''}.` : `${forms} different grammar form${forms === 1 ? '' : 's'} (will, can, going to, would like, because …).`);
-  R.l.why.push(`${longW} longer word${longW === 1 ? '' : 's'} (7+ letters) · ${Math.round(uniq * 100)}% different words.`);
+  R.l.why.push(share >= 0.8 ? `✓ Written in full sentences (${full} of ${base.length}).` : `✗ Only ${full} of ${base.length} sentences are complete; the rest are isolated words or phrases.`);
+  R.l.why.push(forms.length >= 2 ? `✓ Simple grammatical forms: ${forms.slice(0, 5).map(E).join(' · ')}.` : `✗ Few grammatical forms${forms.length ? ': ' + forms.map(E).join(' · ') : ''}.`);
+  R.l.why.push(nErr === 0 ? '✓ No errors found by the app (read it again too).' : `${nErr <= 1 ? '✓' : '✗'} ${nErr} error${nErr === 1 ? '' : 's'} found.`);
   errs.forEach(m => R.l.why.push('Check: ' + m));
-  R.l.up = l === 5 ? 'Read it again for small mistakes.' : n === 7 ? 'Use more past forms (was …ing, had …ed), and less common words: delicious · frightened · suddenly.' : 'Use a wider range: would like · going to · because · if, and less common everyday words.';
+  R.l.why.push(l === 5 ? 'Band 5: simple forms with a good degree of control; any errors leave the meaning clear.' : l === 4 ? 'Band 4: between good control (5) and some control (3).' : l === 3 ? 'Band 3: simple forms with some control; errors may get in the way of meaning at times.' : l === 2 ? 'Band 2: between some control (3) and limited control (1).' : 'Band 1: mostly isolated words and phrases, or many errors.');
+  R.l.up = l === 5 ? 'Read it again for small mistakes.' : nErr >= 2 ? 'Fix the mistakes above, then mark it again.' : forms.length < 2 ? (n === 7 ? 'Use more simple forms: past simple, was / were …ing, because / when, comparatives.' : 'Use more simple forms: will · going to · can · would like · let\'s · because.') : 'Write every idea as a full sentence.';
   return R;
 }
 const saveMark = (k, v) => { marks[k] = v; try { localStorage.setItem('ketWMark', JSON.stringify(marks)); } catch (e) {} };
@@ -908,7 +995,7 @@ let cur = null; // the marking on screen: {k, R, v:{c,o,l}}
 function markView() {
   const {k, R, v} = cur, t = mTotal(v);
   const msg = t >= 13 ? 'Excellent! This would get a very good mark.' : t >= 10 ? 'Good work. Look at the tips to get higher.' : t >= 6 ? 'A good start. Use the tips and try again.' : 'Keep practising. Read the tips, then write it again.';
-  return `<div class="score" role="status"><b>${t} / 15</b><p>${msg}</p><p class="est">Marked by the app with the A2 Key assessment scale. A teacher may give a different mark: tap a band to change it.</p></div>
+  return `<div class="score" role="status"><b>${t} / 15</b><p>${msg}</p><p class="est">Marked strictly with the Cambridge A2 Key assessment scale: each band below comes from its descriptors. The app can only check what is in the text, so a teacher may give a different mark: tap a band to change it.</p></div>
     ${RUB.map(r => `<div class="crit"><div class="ch"><h4>${r.name}</h4><span class="bn">${v[r.id]} / 5</span></div>
       <div class="bands" role="group" aria-label="${r.name} band">${[0, 1, 2, 3, 4, 5].map(b => `<button type="button" data-band="${r.id}${b}" aria-pressed="${b === v[r.id]}">${b}</button>`).join('')}</div>
       <p class="desc"><b>Band ${v[r.id]}:</b> ${E(bandTxt(r, v[r.id]))}</p>
