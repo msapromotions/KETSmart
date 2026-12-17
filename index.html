@@ -62,6 +62,8 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .row .tx b{display:block;font-size:17px}
 .row .tx small{color:var(--soft)}
 .row .ck{flex:none;font-size:20px;color:var(--ok)}
+.hero.round{background:light-dark(#e3f6ea,#17321f);border-color:var(--ok);margin-bottom:12px}
+.hero.round p{color:var(--ink)}
 .hero .how{margin-top:4px;font-size:13px}
 .vid button small.wp{display:block;font-weight:600;font-size:13px;opacity:.9}
 .sc{margin-top:14px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:14px 16px}
@@ -406,9 +408,18 @@ const FULL = [
   ['ExamEnglish – full Reading & Writing test','https://www.examenglish.com/KET/KET_reading_and_writing_test2.html'],
 ];
 const wBtn = n => `<button class="wbtn" data-go="w${n}-1"><span style="font-size:26px">✍️</span><span>Write Part ${n} here<small>${n === 6 ? 'Email or note' : 'Picture story'} · marked out of 15 · model answers</small></span><span class="go">›</span></button>`;
+// When every part is green, the round is finished: all progress (video, scores, writing marks) is cleared so every part
+// turns red again and the learner starts a new round. Saved writing drafts are kept. Rounds finished: localStorage 'ketRound'
+let round = +(localStorage.getItem('ketRound') || 0) || 0;
+function newRound() {
+  watch = {}; best = {}; marks = {}; round++;
+  try { ['ketWatch', 'ketBest', 'ketWMark'].forEach(x => localStorage.removeItem(x)); localStorage.setItem('ketRound', round); } catch (e) {}
+}
 function home() {
-  const done = ALL.filter(a => isDone(a.key)).length;
-  return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise.</p>
+  if (ALL.every(a => isDone(a.key))) newRound();
+  const done = ALL.filter(a => isDone(a.key)).length, started = ALL.some(a => light(a.key) !== 'red');
+  return `${round && !started ? `<section class="hero round"><h2>🎉 Round ${round} complete!</h2><p>You finished every part. Everything is red again, so start round ${round + 1}: watch the videos and practise again.</p></section>` : ''}
+  <section class="hero"><h2>Your KET plan${round ? ` · round ${round + 1}` : ''}</h2><p>Watch the video for each part, then practise.</p>
     <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
     <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
     <p class="how">A part gets a ✓ when you watch its video and finish all its practice sets.</p></section>
