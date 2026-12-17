@@ -64,6 +64,12 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .row .ck{flex:none;font-size:20px;color:var(--ok)}
 .hero.round{background:light-dark(#e3f6ea,#17321f);border-color:var(--ok);margin-bottom:12px}
 .hero.round p{color:var(--ink)}
+.sc.last{margin:0 0 12px}
+.sc.last .lr{display:grid;gap:6px}
+.sc.last .lr div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sc.last .lr span{color:var(--soft);font-weight:600}
+.sc.last .lr .tot{border:0}
+.sc.last .lr .tot span{color:var(--ink)}
 .hero .how{margin-top:4px;font-size:13px}
 .vid button small.wp{display:block;font-weight:600;font-size:13px;opacity:.9}
 .sc{margin-top:14px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:14px 16px}
@@ -411,14 +417,29 @@ const wBtn = n => `<button class="wbtn" data-go="w${n}-1"><span style="font-size
 // When every part is green, the round is finished: all progress (video, scores, writing marks) is cleared so every part
 // turns red again and the learner starts a new round. Saved writing drafts are kept. Rounds finished: localStorage 'ketRound'
 let round = +(localStorage.getItem('ketRound') || 0) || 0;
+// Before clearing, a short summary of the finished round is kept in localStorage 'ketLastRound': per skill, marks got / marks possible
+let lastRound = null;
+try { lastRound = JSON.parse(localStorage.getItem('ketLastRound') || 'null'); } catch (e) { lastRound = null; }
+const roundSummary = () => ({round: round + 1, date: new Date().toISOString().slice(0, 10), skills: P.map(pp => {
+  let got = 0, max = 0;
+  pp.parts.forEach(x => { const k = `${pp.id}-${x.n}`, m = /^writing-([67])$/.exec(k);
+    if (m) WT[m[1]].tasks.forEach((t, j) => { const v = marks[`w${m[1]}-${j + 1}`]; max += 15; if (v) got += v.c + v.o + v.l; });
+    else SETS(k).forEach(sk => { max += PR[sk].items.length; got += best[sk] || 0; }); });
+  return {id: pp.id, got, max}; })});
 function newRound() {
+  lastRound = roundSummary();
   watch = {}; best = {}; marks = {}; round++;
-  try { ['ketWatch', 'ketBest', 'ketWMark'].forEach(x => localStorage.removeItem(x)); localStorage.setItem('ketRound', round); } catch (e) {}
+  try { ['ketWatch', 'ketBest', 'ketWMark'].forEach(x => localStorage.removeItem(x)); localStorage.setItem('ketRound', round); localStorage.setItem('ketLastRound', JSON.stringify(lastRound)); } catch (e) {}
 }
+const lastBox = () => { if (!lastRound || !lastRound.skills) return ''; const pct = (g, m) => m ? Math.round(g / m * 100) : 0;
+  const tg = lastRound.skills.reduce((a, x) => a + x.got, 0), tm = lastRound.skills.reduce((a, x) => a + x.max, 0);
+  return `<section class="sc last"><h3>Round ${lastRound.round} scores</h3><div class="lr">${lastRound.skills.map(x => { const pp = P.find(q => q.id === x.id); return pp ? `<div><b>${pp.icon} ${E(pp.name)}</b><span>${x.got}/${x.max} · ${pct(x.got, x.max)}%</span></div>` : ''; }).join('')}
+   <div class="tot"><b>Total</b><span>${tg}/${tm} · ${pct(tg, tm)}%</span></div></div></section>`; };
 function home() {
   if (ALL.every(a => isDone(a.key))) newRound();
   const done = ALL.filter(a => isDone(a.key)).length, started = ALL.some(a => light(a.key) !== 'red');
   return `${round && !started ? `<section class="hero round"><h2>🎉 Round ${round} complete!</h2><p>You finished every part. Everything is red again, so start round ${round + 1}: watch the videos and practise again.</p></section>` : ''}
+  ${lastBox()}
   <section class="hero"><h2>Your KET plan${round ? ` · round ${round + 1}` : ''}</h2><p>Watch the video for each part, then practise.</p>
     <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
     <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
