@@ -75,6 +75,17 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .chip small{font-size:12.5px;color:var(--soft);font-weight:600;line-height:1.25}
 .chip.done{border-color:var(--ok);background:light-dark(#e3f6ea,#17321f)}
 .chip.done small{color:var(--ink)}
+.chip.go{border-color:light-dark(#e0a800,#d9b23a);background:light-dark(#fff3c4,#3a3115)}
+.chip.go small{color:var(--ink)}
+.chip.no{border-color:light-dark(#e57373,#c25555);background:light-dark(#fde4e4,#3a1c1c)}
+.chip.no small{color:var(--ink)}
+.sc .key{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;font-size:13px;color:var(--soft)}
+.sc .key{column-gap:12px}
+.sc .key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sc .key i{display:inline-block;width:14px;height:14px;border-radius:4px}
+.sc .key .kr{background:light-dark(#fde4e4,#3a1c1c);border:1px solid light-dark(#e57373,#c25555)}
+.sc .key .ky{background:light-dark(#fff3c4,#3a3115);border:1px solid light-dark(#e0a800,#d9b23a)}
+.sc .key .kg{background:light-dark(#e3f6ea,#17321f);border:1px solid var(--ok)}
 .chip:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 </style>
 
@@ -352,13 +363,17 @@ const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` :
 // practice sets for a part: set 1 is saved under the part key, sets 2–5 under key + '-2' … key + '-5'
 const SETS = key => [key, key + '-2', key + '-3', key + '-4', key + '-5'].filter(k => PR[k]);
 const quizHash = (key, n) => `${key}-quiz${n > 1 ? n : ''}`;
-// A part is done when most of its video was watched, or any of its practice sets was finished at least once
+// A part is done (green) when most of its video was watched AND every practice set/task was finished at least once
 // Writing marks (out of 15) per task, e.g. marks['w7-2'] = {c:4, o:3, l:4}; a writing part is done once any task is marked
 let marks = {};
 try { marks = JSON.parse(localStorage.getItem('ketWMark') || '{}') || {}; } catch (e) { marks = {}; }
 const wBest = k => { const m = /^writing-([67])$/.exec(k); if (!m) return null; const t = WT[m[1]].tasks.map((t, j) => marks[`w${m[1]}-${j + 1}`]).filter(Boolean).map(v => v.c + v.o + v.l); return t.length ? Math.max(...t) : null; };
-const vidDone = k => watched(k) >= WATCH_MIN, pracDone = k => SETS(k).some(s => s in best) || wBest(k) !== null;
-const isDone = k => vidDone(k) || pracDone(k);
+const vidDone = k => watched(k) >= WATCH_MIN;
+// Traffic light for the home "Your parts" chips: green only when the video is watched AND every practice set/task is done;
+// yellow once anything is started; red when nothing has been tried yet. isDone (hero bar, paper ✓) uses the same green rule
+const tasksDone = k => { const m = /^writing-([67])$/.exec(k); return m ? [WT[m[1]].tasks.length, WT[m[1]].tasks.filter((t, j) => marks[`w${m[1]}-${j + 1}`]).length] : [SETS(k).length, SETS(k).filter(s => s in best).length]; };
+const light = k => { const [n, d] = tasksDone(k); return vidDone(k) && d >= n ? 'green' : watched(k) > 0 || d ? 'yellow' : 'red'; };
+const isDone = k => light(k) === 'green';
 
 const view = document.getElementById('view'), title = document.getElementById('title'), back = document.getElementById('back'), nav = document.getElementById('nav');
 const TABS = [['home','🏠','Home'], ...P.map(pp => [pp.id, pp.icon, pp.name]), ['ask','<img src="cla_circle.png" alt="" class="tabimg">','Ask CLA']];
@@ -396,7 +411,7 @@ function home() {
   return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise.</p>
     <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
     <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
-    <p class="how">A part gets a ✓ when you watch most of its video or finish its practice.</p></section>
+    <p class="how">A part gets a ✓ when you watch its video and finish all its practice sets.</p></section>
   <div class="tiles">${P.map(pp => `<button class="tile" style="background:${pp.col}" data-go="${pp.id}"><b>${pp.icon} ${E(pp.name)}</b><span>${pp.parts.length} parts · ${E(pp.time.split(' (')[0])}</span></button>`).join('')}</div>
   ${scores()}
   <div class="facts">
@@ -409,15 +424,16 @@ function home() {
 }
 // Home: one chip per part with its tick, practice score or how much of the video was watched
 function chip(pp, x) {
-  const k = `${pp.id}-${x.n}`, d = isDone(k), w = Math.round(watched(k) * 100);
+  const k = `${pp.id}-${x.n}`, w = Math.round(watched(k) * 100);
   // with two practice sets, show the better one (by percentage)
   const top = SETS(k).filter(s => s in best).sort((a, b) => best[b] / PR[b].items.length - best[a] / PR[a].items.length)[0];
   const sc = top ? `${best[top]}/${PR[top].items.length}` : wBest(k) !== null ? `${wBest(k)}/15` : '';
-  const sub = sc ? `Score ${sc}` : w ? `Video ${w}%` : PR[k] ? 'Not tried' : 'Not watched';
-  return `<button class="chip${d ? ' done' : ''}" data-go="${k}" aria-label="${E(pp.name)} Part ${x.n}: ${d ? 'done' : 'not done yet'}, ${sub}">
-    <b><span class="cn" style="background:${pp.col}">${x.n}</span>${d ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</b><small>${sub}</small></button>`;
+  const lt = light(k), [tn, td] = tasksDone(k);
+  const sub = lt === 'green' ? `Complete${sc ? ` · best ${sc}` : ''}` : lt === 'yellow' ? `Video ${w}% · ${td}/${tn} tasks` : 'Not started';
+  return `<button class="chip${lt === 'green' ? ' done' : lt === 'yellow' ? ' go' : ' no'}" data-go="${k}" aria-label="${E(pp.name)} Part ${x.n}: ${lt === 'green' ? 'complete' : lt === 'yellow' ? 'in progress' : 'not started'}, ${sub}">
+    <b><span class="cn" style="background:${pp.col}">${x.n}</span>${lt === 'green' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</b><small>${sub}</small></button>`;
 }
-const scores = () => `<section class="sc"><h3>Your parts</h3>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
+const scores = () => `<section class="sc"><h3>Your parts</h3><p class="key"><span><i class="kr"></i>Not started</span><span><i class="ky"></i>Started</span><span><i class="kg"></i>Complete: video + all practice</span></p>${P.map(pp => `<div class="scp"><h4>${pp.icon} ${E(pp.name)}</h4>
   <div class="chips">${pp.parts.map(x => chip(pp, x)).join('')}</div></div>`).join('')}</section>`;
 // e.g. " · 3 of 5 sets done · best 6/6"
 const setSum = k => { const d = SETS(k).filter(s => s in best); if (!d.length) return SETS(k).length ? ` · ${SETS(k).length} practice sets` : ''; const top = d.sort((a, b) => best[b] / PR[b].items.length - best[a] / PR[a].items.length)[0]; return ` · ${d.length} of ${SETS(k).length} sets done · best ${best[top]}/${PR[top].items.length}`; };
