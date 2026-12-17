@@ -914,9 +914,12 @@ function mark(n, tk, raw) {
   const relevant = x => kwRe.some(r => r.test(x)) || (x.toLowerCase().match(/[a-z]{4,}/g) || []).some(w => !STOP.has(w) && taskStems.has(stem(w)));
   const judged = sents.filter(x => wcount(x) >= 5), irr = judged.filter(x => !relevant(x));
   // the app can't be sure that one sentence is off the task, so one is only flagged; two or more are an irrelevance
-  const majorIrr = irr.length >= 2 && irr.length * 2 >= judged.length;
+  // When all three points / pictures are answered, an introduction and extra information are allowed (MSA's rule):
+  // they only count against Content when they take over, i.e. there are more extra sentences than ones on the task.
+  const extraOK = got === 3 && irr.length * 2 <= judged.length;
+  const majorIrr = got === 3 ? !extraOK : irr.length >= 2 && irr.length * 2 >= judged.length;
   const minors = [];
-  if (irr.length >= 2 && !majorIrr) minors.push('irr');
+  if (irr.length >= 2 && !majorIrr && !extraOK) minors.push('irr');
   if (wc < W.min) minors.push('short');
   if (n === 7 && !a.past) minors.push('story');
   // totally off topic (nothing, or almost nothing, about the task): Content Band 0 "totally irrelevant, target reader
@@ -934,17 +937,19 @@ function mark(n, tk, raw) {
   if (got === 0) c = 1;
   else if (got === 1) c = majorIrr ? 1 : 2;
   else if (got === 2) c = majorIrr ? 2 : minors.length ? 3 : 4;
-  else c = majorIrr ? 3 : wc < W.min * 0.5 ? 3 : minors.length >= 2 ? 3 : minors.length ? 4 : 5;
+  else c = majorIrr ? 4 : wc < W.min * 0.5 ? 3 : minors.length >= 2 ? 3 : minors.length ? 4 : 5;
   // under half the word count, the reader can't be on the whole informed unless all three points are there
   if (got < 3 && wc < W.min * 0.5) c = Math.min(c, 2);
   R.c.n = c;
   R.c.why.push(got === 3 ? `✓ All three ${what}s are there.` : `✗ ${got} of 3 ${what}s found. Missing: ${miss.map(E).join(' · ')}.`);
-  if (irr.length) R.c.why.push(`${irr.length === 1 ? '? Check this sentence is about the task' : '✗ These sentences do not seem to be about the task'}: ${irr.map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ')}`);
+  if (irr.length && extraOK) R.c.why.push(`✓ All three ${what}s are answered, so the introduction and extra information are fine: ${irr.map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ')}`);
+  else if (irr.length && got === 3) R.c.why.push(`✗ There is more extra information than writing about the task, so it gets in the way: ${irr.map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ')}`);
+  else if (irr.length) R.c.why.push(`${irr.length === 1 ? '? Check this sentence is about the task' : '✗ These sentences do not seem to be about the task'}: ${irr.map(x => '"' + E(x.length > 60 ? x.slice(0, 57) + '…' : x) + '"').join(' · ')}`);
   else R.c.why.push('✓ All the content is about the task.');
   R.c.why.push(wc >= W.min ? `✓ ${wc} words (${W.min} or more).` : `✗ ${wc} words: under ${W.min}, so the reader is not fully informed.`);
   if (n === 7 && !a.past) R.c.why.push('✗ It does not read as a story in the past.');
   R.c.why.push(c === 5 ? 'Band 5: the target reader is fully informed.' : c === 4 ? 'Band 4: between "fully informed" (5) and "on the whole informed" (3).' : c === 3 ? 'Band 3: minor omissions or irrelevances; the reader is on the whole informed.' : c === 2 ? 'Band 2: between "on the whole informed" (3) and "minimally informed" (1).' : c === 1 ? 'Band 1: the reader is minimally informed.' : 'Band 0: the content is not about the task.');
-  R.c.up = got < 3 ? `Write about every ${what}: ${miss.map(E).join(' · ')}.` : irr.length >= 2 ? 'Take out the sentences that are not about the task.' : wc < W.min ? `Add more detail: aim for ${W.lo}–${W.hi} words.` : n === 7 && !a.past ? 'Tell the story in the past: went · saw · was …ing.' : 'Keep every sentence about the task.';
+  R.c.up = got < 3 ? `Write about every ${what}: ${miss.map(E).join(' · ')}.` : irr.length >= 2 && !extraOK ? 'Take out the sentences that are not about the task.' : wc < W.min ? `Add more detail: aim for ${W.lo}–${W.hi} words.` : n === 7 && !a.past ? 'Tell the story in the past: went · saw · was …ing.' : 'Keep every sentence about the task.';
   // ----- Organisation -----
   const bl = lines.join('\n').toLowerCase(); // the body, without the greeting and sign-off
   const basic = [...new Set((bl.match(new RegExp('\\b(' + BASIC.join('|') + ')\\b', 'g')) || []))];
