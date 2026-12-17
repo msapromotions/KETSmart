@@ -62,6 +62,14 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .row .tx b{display:block;font-size:17px}
 .row .tx small{color:var(--soft)}
 .row .ck{flex:none;font-size:20px;color:var(--ok)}
+.hero.round{background:light-dark(#e3f6ea,#17321f);border-color:var(--ok);margin-bottom:12px}
+.hero.round p{color:var(--ink)}
+.sc.last{margin:0 0 12px}
+.sc.last .lr{display:grid;gap:6px}
+.sc.last .lr div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sc.last .lr span{color:var(--soft);font-weight:600}
+.sc.last .lr .tot{border:0}
+.sc.last .lr .tot span{color:var(--ink)}
 .hero .how{margin-top:4px;font-size:13px}
 .vid button small.wp{display:block;font-weight:600;font-size:13px;opacity:.9}
 .sc{margin-top:14px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:14px 16px}
@@ -299,6 +307,9 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 <script src="practice/listening.js"></script>
 <script src="practice/listening-audio.js"></script>
 <script src="practice/speaking.js"></script>
+<script src="practice/reading-round2.js"></script>
+<script src="practice/listening-round2.js"></script>
+<script src="practice/speaking-round2.js"></script>
 <script>
 // Learner tally in the top bar: each device counts once (first visit), later visits only read the total.
 (() => {
@@ -360,18 +371,25 @@ let best = {};
 try { best = JSON.parse(localStorage.getItem('ketBest') || '{}') || {}; } catch (e) { best = {}; }
 const saveBest = (k, sc) => { best[k] = Math.max(sc, best[k] || 0); try { localStorage.setItem('ketBest', JSON.stringify(best)); } catch (e) {} };
 const bestTxt = k => k in best ? `Best score ${best[k]}/${PR[k].items.length}` : 'Not tried yet';
-// practice sets for a part: set 1 is saved under the part key, sets 2–5 under key + '-2' … key + '-5'
-const SETS = key => [key, key + '-2', key + '-3', key + '-4', key + '-5'].filter(k => PR[k]);
+// Two banks of practice: odd rounds (1, 3, 5 …) use bank 1, even rounds (2, 4 …) use bank 2, so each new round has new questions.
+// Bank 1: set 1 is saved under the part key, sets 2–5 under key + '-2' … key + '-5'. Bank 2: sets 1–5 are key + '-6' … key + '-10'.
+// Rounds finished so far: localStorage 'ketRound' (0 while the learner is in round 1)
+let round = +(localStorage.getItem('ketRound') || 0) || 0;
+const BANK = () => round % 2;
+const BANKS = [key => [key, key + '-2', key + '-3', key + '-4', key + '-5'], key => [6, 7, 8, 9, 10].map(n => key + '-' + n)];
+const SETS = key => { const b = BANKS[BANK()](key).filter(k => PR[k]); return b.length ? b : BANKS[0](key).filter(k => PR[k]); };
 const quizHash = (key, n) => `${key}-quiz${n > 1 ? n : ''}`;
 // A part is done (green) when most of its video was watched AND every practice set/task was finished at least once
-// Writing marks (out of 15) per task, e.g. marks['w7-2'] = {c:4, o:3, l:4}; a writing part is done once any task is marked
+// Writing marks (out of 15) per task, e.g. marks['w7-2'] = {c:4, o:3, l:4}. Tasks 1–5 are bank 1 and tasks 6–10 bank 2;
+// wTasks(n) gives this round's five tasks as {t: task, i: index in WT[n].tasks}, so marks and drafts stay with their own task
 let marks = {};
 try { marks = JSON.parse(localStorage.getItem('ketWMark') || '{}') || {}; } catch (e) { marks = {}; }
-const wBest = k => { const m = /^writing-([67])$/.exec(k); if (!m) return null; const t = WT[m[1]].tasks.map((t, j) => marks[`w${m[1]}-${j + 1}`]).filter(Boolean).map(v => v.c + v.o + v.l); return t.length ? Math.max(...t) : null; };
+const wTasks = n => { const o = WT[n].tasks.length > 5 ? BANK() * 5 : 0; return WT[n].tasks.slice(o, o + 5).map((t, j) => ({t, i: o + j})); };
+const wBest = k => { const m = /^writing-([67])$/.exec(k); if (!m) return null; const t = wTasks(m[1]).map(w => marks[`w${m[1]}-${w.i + 1}`]).filter(Boolean).map(v => v.c + v.o + v.l); return t.length ? Math.max(...t) : null; };
 const vidDone = k => watched(k) >= WATCH_MIN;
 // Traffic light for the home "Your parts" chips: green only when the video is watched AND every practice set/task is done;
 // yellow once anything is started; red when nothing has been tried yet. isDone (hero bar, paper ✓) uses the same green rule
-const tasksDone = k => { const m = /^writing-([67])$/.exec(k); return m ? [WT[m[1]].tasks.length, WT[m[1]].tasks.filter((t, j) => marks[`w${m[1]}-${j + 1}`]).length] : [SETS(k).length, SETS(k).filter(s => s in best).length]; };
+const tasksDone = k => { const m = /^writing-([67])$/.exec(k); return m ? [wTasks(m[1]).length, wTasks(m[1]).filter(w => marks[`w${m[1]}-${w.i + 1}`]).length] : [SETS(k).length, SETS(k).filter(s => s in best).length]; };
 const light = k => { const [n, d] = tasksDone(k); return vidDone(k) && d >= n ? 'green' : watched(k) > 0 || d ? 'yellow' : 'red'; };
 const isDone = k => light(k) === 'green';
 
@@ -406,9 +424,32 @@ const FULL = [
   ['ExamEnglish – full Reading & Writing test','https://www.examenglish.com/KET/KET_reading_and_writing_test2.html'],
 ];
 const wBtn = n => `<button class="wbtn" data-go="w${n}-1"><span style="font-size:26px">✍️</span><span>Write Part ${n} here<small>${n === 6 ? 'Email or note' : 'Picture story'} · marked out of 15 · model answers</small></span><span class="go">›</span></button>`;
+// When every part is green, the round is finished: all progress (video, scores, writing marks) is cleared so every part
+// turns red again and the learner starts a new round with the other bank of questions (see BANK). Saved writing drafts are kept.
+// Before clearing, a short summary of the finished round is kept in localStorage 'ketLastRound': per skill, marks got / marks possible
+let lastRound = null;
+try { lastRound = JSON.parse(localStorage.getItem('ketLastRound') || 'null'); } catch (e) { lastRound = null; }
+const roundSummary = () => ({round: round + 1, date: new Date().toISOString().slice(0, 10), skills: P.map(pp => {
+  let got = 0, max = 0;
+  pp.parts.forEach(x => { const k = `${pp.id}-${x.n}`, m = /^writing-([67])$/.exec(k);
+    if (m) wTasks(m[1]).forEach(w => { const v = marks[`w${m[1]}-${w.i + 1}`]; max += 15; if (v) got += v.c + v.o + v.l; });
+    else SETS(k).forEach(sk => { max += PR[sk].items.length; got += best[sk] || 0; }); });
+  return {id: pp.id, got, max}; })});
+function newRound() {
+  lastRound = roundSummary();
+  watch = {}; best = {}; marks = {}; round++;
+  try { ['ketWatch', 'ketBest', 'ketWMark'].forEach(x => localStorage.removeItem(x)); localStorage.setItem('ketRound', round); localStorage.setItem('ketLastRound', JSON.stringify(lastRound)); } catch (e) {}
+}
+const lastBox = () => { if (!lastRound || !lastRound.skills) return ''; const pct = (g, m) => m ? Math.round(g / m * 100) : 0;
+  const tg = lastRound.skills.reduce((a, x) => a + x.got, 0), tm = lastRound.skills.reduce((a, x) => a + x.max, 0);
+  return `<section class="sc last"><h3>Round ${lastRound.round} scores</h3><div class="lr">${lastRound.skills.map(x => { const pp = P.find(q => q.id === x.id); return pp ? `<div><b>${pp.icon} ${E(pp.name)}</b><span>${x.got}/${x.max} · ${pct(x.got, x.max)}%</span></div>` : ''; }).join('')}
+   <div class="tot"><b>Total</b><span>${tg}/${tm} · ${pct(tg, tm)}%</span></div></div></section>`; };
 function home() {
-  const done = ALL.filter(a => isDone(a.key)).length;
-  return `<section class="hero"><h2>Your KET plan</h2><p>Watch the video for each part, then practise.</p>
+  if (ALL.every(a => isDone(a.key))) newRound();
+  const done = ALL.filter(a => isDone(a.key)).length, started = ALL.some(a => light(a.key) !== 'red');
+  return `${round && !started ? `<section class="hero round"><h2>🎉 Round ${round} complete!</h2><p>You finished every part. Everything is red again, so start round ${round + 1}: watch the videos again and ${BANK() ? 'try a whole new set of practice questions' : 'go back to the round 1 questions to see how much you have improved'}.</p></section>` : ''}
+  ${lastBox()}
+  <section class="hero"><h2>Your KET plan${round ? ` · round ${round + 1}` : ''}</h2><p>Watch the video for each part, then practise.</p>
     <div class="prog" aria-label="${done} of ${ALL.length} parts done"><i style="width:${Math.round(done / ALL.length * 100)}%"></i></div>
     <p style="margin-top:6px;font-size:14px">${done} of ${ALL.length} parts done</p>
     <p class="how">A part gets a ✓ when you watch its video and finish all its practice sets.</p></section>
@@ -679,6 +720,22 @@ const WT = {
   {s:'You can\'t go to your English class tomorrow.', i:'Write a note to your teacher, Ms Lee.', pts:['say why you can\'t come','ask about the homework','say when you will be back in class'],kw:['because|ill|sick|doctor|dentist|cold|have to|must|appointment|wedding|family|can\'t|cannot','homework|what should|exercise|page|task|send me','back|next|see you|return|monday|tuesday|wednesday|thursday|friday|week|day after'],
    m:'Dear Ms Lee,\nI\'m sorry, but I can\'t come to class tomorrow because I have to go to the dentist. Could you tell me what the homework is, please? I\'ll do it at home. I\'ll be back in class on Thursday.\nThank you,\nSofia',
    why:['A polite note to a teacher: "Dear Ms Lee", "Could you …, please?", "Thank you".','"because" explains why, and "Could you" asks politely.','"I\'ll be back … on Thursday" answers the last point exactly.']},
+  // bank 2 (round 2, 4 …): tasks 6–10
+  {s:'You are going on holiday next week. Your English friend, Pat, is going to look after your cat.', i:'Write an email to Pat.', pts:['say when you are going and coming back','say what the cat eats','say where Pat can find the key'],kw:['monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|leave|leaving|go on|going|come back|coming back|return|until|\\d','eat|eats|food|fish|meat|milk|biscuit|feed|tin|bowl','key|under|in the|next to|behind|garden|door|neighbou?r|mat|pot|box'],
+   m:'Hi Pat,\nThank you for looking after Coco! I\'m going on Saturday morning and I\'m coming back next Friday. She eats cat food twice a day and a little milk in the evening. The key is under the big plant pot next to the front door.\nThanks again,\nNour',
+   why:['Each point has its own sentence: dates → food → key.','"twice a day" and "in the evening" give useful details.','"under … next to …" – prepositions make the place clear.']},
+  {s:'You have just got a new bike.', i:'Write an email to your English friend, Kim.', pts:['describe your new bike','say where you got it','suggest a bike ride together'],kw:['red|blue|black|green|white|yellow|fast|big|new|light|colou?r|wheels|mountain|beautiful|cool|great','bought|got|shop|present|birthday|gave|from|online|market|second-hand','let\'s|shall we|would you like|do you want|together|ride|go to|come with|why don\'t'],
+   m:'Hi Kim,\nGuess what? I\'ve got a new bike! It\'s a blue mountain bike and it\'s really fast. My grandparents bought it for my birthday at the sports shop in town. Would you like to go for a ride by the river on Sunday?\nSee you,\nYusuf',
+   why:['"Guess what?" is a friendly way to start news.','Adjectives describe the bike: blue · mountain · really fast.','"Would you like to …?" is a polite suggestion.']},
+  {s:'Your class is having a party at the end of term. You want your classmate, Lee, to help.', i:'Write a note to Lee.', pts:['say when the party is','ask Lee to bring something','say what you will do at the party'],kw:['monday|tuesday|wednesday|thursday|friday|saturday|sunday|\\d|o\'?clock|afternoon|evening|morning|next week|last day|end of','bring|could you|can you|please|music|food|cake|drinks|games|speaker|plates','dance|dancing|music|games|play|eat|sing|watch|quiz|will|going to'],
+   m:'Hi Lee,\nOur class party is on Friday afternoon, after lunch, in Room 5. Could you bring your speaker, please? We need some music. We\'re going to play games, dance and eat lots of pizza!\nThanks,\nMaya',
+   why:['A short, clear note: day, time and place for the first point.','"Could you …, please?" asks politely.','"going to" for plans: We\'re going to play games …']},
+  {s:'You went to a concert last weekend.', i:'Write an email to your English friend, Robin.', pts:['say who you went with','say what you liked about the concert','say what you did after the concert'],kw:['with|my friend|my sister|my brother|my mum|my dad|my cousin|family|parents|alone','liked|loved|great|best|amazing|enjoyed|music|singer|songs|band|lights|danced','after|then|later|went|ate|had|took|got home|bus|taxi|pizza|restaurant'],
+   m:'Hi Robin,\nLast Saturday I went to a concert with my cousin Lara. It was amazing! I loved the singer\'s voice, and the lights were really beautiful. After the concert we were hungry, so we had burgers in a café.\nBye for now,\nHana',
+   why:['Past simple for a finished event: went · loved · had · got.','"After the concert … so …" connects the actions.','Feelings and opinions: It was amazing! · really beautiful.']},
+  {s:'You want to join a swimming club in your town.', i:'Write an email to the club manager, Mr Jones.', pts:['say why you want to join','ask how much it costs','ask when the club meets'],kw:['because|want to|would like|love|enjoy|better|fit|learn|improve|swim','how much|cost|price|pay|money|£|expensive','when|what time|which day|days|meet|times|train|practice|evenings|weekend'],
+   m:'Dear Mr Jones,\nI would like to join your swimming club, because I love swimming and I want to get better at it. Could you tell me how much it costs for a month? Also, when does the club meet? I am free on Saturdays.\nThank you,\nOmar Ali',
+   why:['A polite email to an adult: "Dear Mr Jones", "I would like", "Thank you".','"Could you tell me …?" and "when does …?" are clear questions.','The extra sentence (I am free …) helps the manager answer.']},
  ]},
  7:{min:35, lo:50, hi:80, kind:'story', tasks:[
   {t:'The picnic', pics:['A family is having a picnic in the park. The sun is shining.','Dark clouds, rain and lightning. The family run with the blanket and basket over their heads.','The family sit on the blanket on the living room floor and eat sandwiches. It is raining outside.'], w:'picnic · park · rain · wet · run home · living room',
@@ -701,6 +758,27 @@ const WT = {
    kw:['sleep|slept|bed|alarm|clock|woke|wake|late|eight','bus|ran|run|stop|missed|miss|leaving|left','dad|father|car|drove|drive|lift|school|took'],
    m:'On Monday morning, Emma\'s alarm clock didn\'t ring, so she slept until eight o\'clock. She jumped out of bed, got dressed quickly and ran to the bus stop. But when she got there, the bus was leaving! She was very upset. Luckily, her dad was driving past, and he took her to school in his car.',
    why:['Lots of past simple verbs, some irregular: slept · ran · got · took.','Linking words: so · But · when · Luckily.','"was leaving" and "was driving" show what was happening at that moment.']},
+  // bank 2 (round 2, 4 …): tasks 6–10
+  {t:'The kite', pics:['A boy is flying a kite in the park on a windy day. His grandfather is watching.','The kite is stuck at the top of a tall tree. The boy looks sad.','A man with a ladder gets the kite down. The boy and his grandfather are smiling.'], w:'kite · fly · windy · tree · stuck · ladder · get it down',
+   kw:['kite|fly|flew|flying|wind|windy|park|grand','tree|stuck|caught|high|top|branch|sad|upset','ladder|climb|climbed|man|got it|get it|down|happy|thank'],
+   m:'Last Sunday it was very windy, so Leo and his grandfather went to the park to fly his new kite. It flew really high! Suddenly, the wind blew it into a tall tree and it got stuck at the top. Leo was very sad. Then a park worker came with a ladder, climbed up and got the kite down. Leo thanked him and smiled.',
+   why:['Time words keep the order: Last Sunday · Suddenly · Then.','"so" gives a reason: it was windy, so they went to fly the kite.','Irregular past verbs: flew · blew · got · came.']},
+  {t:'The lost phone', pics:['A girl is sitting on a bench in the park. She is using her phone.','The girl walks away. Her phone is still on the bench.','A woman runs after the girl and gives her the phone. The girl is very happy.'], w:'bench · phone · leave · forget · run after · give back',
+   kw:['bench|sit|sat|sitting|park|phone|text|message|using','walk|walked|left|leave|forgot|forget|away|still|went','woman|lady|ran|run|after|gave|give|back|happy|thank|lucky'],
+   m:'One afternoon, Sofia was sitting on a bench in the park and texting her friend. Then she remembered she was late for dinner, so she got up and walked home quickly. She didn\'t see that her phone was still on the bench! Luckily, a woman saw it. She ran after Sofia and gave her the phone. Sofia was so happy that she thanked her again and again.',
+   why:['Past continuous (was sitting) for the background, past simple for the actions.','Linking words: Then · so · Luckily.','"so happy that …" is a strong A2 structure.']},
+  {t:'The new puppy', pics:['A girl and her mum look at puppies at an animal centre. The girl points at a small puppy.','The girl and her mum carry the puppy home in a box.','The puppy is sleeping on the girl\'s bed. The girl is smiling.'], w:'animal centre · puppy · choose · carry · box · sleep',
+   kw:['puppy|puppies|dog|animal centre|choose|chose|point|look|saw','box|carry|carried|took|home|walk|car|bring|brought','bed|sleep|slept|sleeping|bedroom|happy|smile|night|name'],
+   m:'Last Saturday, Amira and her mum went to the animal centre because Amira wanted a dog. There were lots of puppies, but she chose a small brown one with big ears. They carried him home in a box. That night, the puppy slept on Amira\'s bed. She called him Teddy, and she was the happiest girl in the world.',
+   why:['"because" explains why they went.','Every picture has one or two sentences, in order.','A superlative ends the story well: the happiest girl in the world.']},
+  {t:'The sandcastle', pics:['A family arrives at the beach. It is sunny.','A boy builds a big sandcastle near the sea. A big wave is coming.','The wave has knocked down the sandcastle. The boy is wet, but he is laughing.'], w:'beach · sunny · build · sandcastle · wave · wet · laugh',
+   kw:['beach|sea|sun|sunny|hot|family|arrived|went|go','built|build|building|sand|castle|sandcastle|wave|big','wet|wave|knock|broke|destroy|fell|laugh|laughed|again|gone'],
+   m:'Last summer, Sam\'s family went to the beach on a hot, sunny day. Sam decided to build a huge sandcastle near the water. He worked on it for two hours. Suddenly, a big wave came and knocked down his castle! Sam got very wet, but he didn\'t get angry. He laughed and started to build a new one.',
+   why:['The story has a beginning, a problem and an ending.','"Suddenly" shows the surprise; "but" shows a contrast.','Irregular verbs: went · came · got.']},
+  {t:'Pancakes for breakfast', pics:['A boy and his dad are making pancakes in the kitchen.','The boy throws a pancake up in the air. It lands on the dog.','The family eat pancakes at the table. The dog eats a pancake too.'], w:'make · pancakes · kitchen · throw · land · dog · eat',
+   kw:['pancake|pancakes|cook|cooking|make|made|kitchen|dad|breakfast','throw|threw|air|land|landed|fell|dog|flip|head','table|ate|eat|family|together|dog|laugh|delicious|too'],
+   m:'On Sunday morning, Tom and his dad were making pancakes for breakfast. Tom wanted to throw a pancake in the air, like a chef. He threw it very high, but it landed on the dog\'s head! Everyone laughed. In the end, the family ate pancakes together at the table, and the dog had one too.',
+   why:['Past continuous sets the scene: were making.','"like a chef" and "very high" add interesting detail.','"In the end" closes the story.']},
  ]},
 };
 const LINK = ['and','but','because','so','or','then','when','while','after','before','also','first','next','later','finally','suddenly','after that','in the end','one day','last','yesterday'];
@@ -854,14 +932,14 @@ function setBand(id) {
   document.querySelector(`[data-band="${id}"]`).focus();
 }
 function write(n, ti) {
-  const W = WT[n], tk = W.tasks[ti], k = `w${n}-${ti + 1}`;
+  const W = WT[n], TS = wTasks(n), ai = (TS[ti] || TS[0]).i, tk = W.tasks[ai], k = `w${n}-${ai + 1}`;
   const prompt = n === 6
     ? `<p>${E(tk.s)}</p><p class="inst">${E(tk.i)} In your ${tk.i.includes('note') ? 'note' : 'email'}:</p><ul>${tk.pts.map(p => `<li>${E(p)}</li>`).join('')}</ul><p class="inst">Write ${W.min} words or more.</p>`
     : `<p class="inst" style="margin-top:0">Look at the three pictures. Write the story shown in the pictures.</p>
-       <div class="pics">${tk.pics.map((a, j) => `<figure><img src="pictures/w7-${ti + 1}-${j + 1}.svg" width="320" height="240" alt="Picture ${j + 1}: ${E(a)}"></figure>`).join('')}</div>
+       <div class="pics">${tk.pics.map((a, j) => `<figure><img src="pictures/w7-${ai + 1}-${j + 1}.svg" width="320" height="240" alt="Picture ${j + 1}: ${E(a)}"></figure>`).join('')}</div>
        <p class="inst">Write ${W.min} words or more.</p><p class="words">Words you may need: ${E(tk.w)}</p>`;
   return `<section class="ph" style="background:#7a3fc4"><h2>✍️ Part ${n}: ${n === 6 ? 'Email or note' : 'Picture story'}</h2><p>Aim for ${W.lo}–${W.hi} words · Content, Organisation, Language</p></section>
-    <div class="tasks" role="group" aria-label="Choose a task">${W.tasks.map((t, j) => { const m = marks[`w${n}-${j + 1}`]; return `<button data-go="w${n}-${j + 1}" aria-current="${j === ti}">Task ${j + 1}${t.t ? ': ' + E(t.t) : ''}${m ? ` · ${mTotal(m)}/15` : ''}</button>`; }).join('')}</div>
+    <div class="tasks" role="group" aria-label="Choose a task">${TS.map(({t, i}, j) => { const m = marks[`w${n}-${i + 1}`]; return `<button data-go="w${n}-${j + 1}" aria-current="${i === ai}">Task ${j + 1}${t.t ? ': ' + E(t.t) : ''}${m ? ` · ${mTotal(m)}/15` : ''}</button>`; }).join('')}</div>
     <div class="box prompt"><h3>Your task</h3>${prompt}</div>
     <div class="wr"><textarea id="wt" aria-label="Your answer" data-k="${k}" data-n="${n}" spellcheck="false" placeholder="${n === 6 ? 'Hi …,' : 'One day, …'}">${E(drafts[k] || '')}</textarea>
       <div class="wc" id="wc" aria-live="polite"><b id="wn">0</b><span>words</span><span class="meter"><i id="wm"></i></span><span class="st" id="ws"></span></div></div>
