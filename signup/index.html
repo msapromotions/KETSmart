@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the course</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dee7; --brand:#2459d6; --bad:#b42318; --good:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink);
+         background:#f4f6fa; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { width:100%; max-width:420px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px; }
+  h1 { font-size:1.5rem; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 20px; }
+  label.field { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text], input[type=email] { width:100%; padding:11px 12px; font:inherit; border:1px solid var(--line); border-radius:8px; }
+  input:focus { outline:2px solid var(--brand); outline-offset:1px; }
+  .check { display:flex; gap:10px; align-items:flex-start; margin:14px 0 0; font-size:.95rem; }
+  .check input { margin-top:4px; width:18px; height:18px; flex:none; }
+  button { width:100%; margin-top:20px; padding:12px; font:inherit; font-weight:600; color:#fff; background:var(--brand);
+           border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.link { background:none; color:var(--brand); width:auto; padding:0; margin-top:14px; font-weight:500; }
+  .code { letter-spacing:.4em; font-size:1.4rem; text-align:center; }
+  .msg { min-height:1.5em; margin-top:14px; font-size:.95rem; }
+  .msg.bad { color:var(--bad); } .msg.good { color:var(--good); }
+  .hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+
+  <!-- STEP 1: name + email -->
+  <form id="step1" novalidate>
+    <h1>Join the course</h1>
+    <p class="lead">Enter your name and email. We will email you a 6-digit code.</p>
+
+    <label class="field" for="name">Your name</label>
+    <input id="name" type="text" autocomplete="name" maxlength="80" required>
+
+    <label class="field" for="email">Your email</label>
+    <input id="email" type="email" autocomplete="email" maxlength="254" required>
+
+    <!-- Honeypot: people never see this; bots often fill it in. -->
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+
+    <label class="check">
+      <input id="privacy" type="checkbox" required>
+      <span>I agree to the <a id="privacyLink" href="#" target="_blank" rel="noopener">privacy notice</a>. (required)</span>
+    </label>
+    <label class="check">
+      <input id="marketing" type="checkbox">
+      <span>Send me news about new lessons and courses. (optional, you can stop any time)</span>
+    </label>
+
+    <button id="send" type="submit">Email me a code</button>
+    <div id="msg1" class="msg" role="status" aria-live="polite"></div>
+  </form>
+
+  <!-- STEP 2: code -->
+  <form id="step2" novalidate hidden>
+    <h1>Check your email</h1>
+    <p class="lead">We sent a 6-digit code to <strong id="sentTo"></strong>. It works once, for 10 minutes.</p>
+
+    <label class="field" for="code">Your code</label>
+    <input id="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required>
+
+    <button id="verify" type="submit">Continue</button>
+    <div id="msg2" class="msg" role="status" aria-live="polite"></div>
+    <button id="resend" class="link" type="button">Send a new code</button>
+    <button id="back" class="link" type="button" style="margin-left:16px">Change email</button>
+  </form>
+
+</main>
+
+<script>
+(function () {
+  // ======== EDIT THESE TWO LINES ========
+  var WEB_APP_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';   // ends with /exec
+  var PRIVACY_URL = 'https://example.com/privacy';   // your privacy notice page
+  // ======================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var openedAt = Date.now();
+  var currentEmail = '';
+  $('privacyLink').href = PRIVACY_URL;
+
+  var MESSAGES = {
+    bad_email: 'Please enter one valid email address.',
+    bad_name: 'Please enter your name (up to 80 characters).',
+    privacy_required: 'Please tick the box to agree to the privacy notice.',
+    too_many_codes: 'You have asked for 3 codes recently. Please wait a few minutes and try again.',
+    busy_try_later: 'We are very busy right now. Please try again later.',
+    busy: 'We are very busy right now. Please try again in a moment.',
+    wrong_code: 'That code is not right.',
+    too_many_wrong: 'Too many wrong tries. Please ask for a new code.',
+    expired: 'This code has expired or was already used. Please ask for a new code.',
+    network: 'Could not connect. Please check your internet and try again.'
+  };
+
+  function show(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  function call(payload) {
+    // text/plain avoids a CORS "preflight", which Apps Script cannot answer.
+    return fetch(WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function requestCode() {
+    var name = $('name').value.trim();
+    var email = $('email').value.trim().toLowerCase();
+    if (!name) return show($('msg1'), MESSAGES.bad_name, 'bad');
+    if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(email)) return show($('msg1'), MESSAGES.bad_email, 'bad');
+    if (!$('privacy').checked) return show($('msg1'), MESSAGES.privacy_required, 'bad');
+
+    $('send').disabled = true; $('resend').disabled = true;
+    show($('msg1'), 'Sending...'); show($('msg2'), 'Sending...');
+    return call({
+      action: 'request_code',
+      name: name,
+      email: email,
+      privacy: true,
+      marketing: $('marketing').checked,
+      website: $('website').value,
+      elapsed: Date.now() - openedAt
+    }).then(function (res) {
+      if (res.ok) {
+        currentEmail = email;
+        $('sentTo').textContent = email;
+        $('step1').hidden = true; $('step2').hidden = false;
+        show($('msg1'), ''); show($('msg2'), 'Code sent.', 'good');
+        $('code').value = ''; $('code').focus();
+      } else {
+        var t = MESSAGES[res.error] || 'Something went wrong. Please try again.';
+        show($('step1').hidden ? $('msg2') : $('msg1'), t, 'bad');
+      }
+    }).catch(function () {
+      show($('step1').hidden ? $('msg2') : $('msg1'), MESSAGES.network, 'bad');
+    }).then(function () {
+      $('send').disabled = false;
+      setTimeout(function () { $('resend').disabled = false; }, 30000);
+    });
+  }
+
+  $('step1').addEventListener('submit', function (e) { e.preventDefault(); requestCode(); });
+  $('resend').addEventListener('click', requestCode);
+  $('back').addEventListener('click', function () {
+    $('step2').hidden = true; $('step1').hidden = false; show($('msg2'), ''); $('email').focus();
+  });
+
+  $('step2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('code').value.replace(/\s+/g, '');
+    if (!/^\d{6}$/.test(code)) return show($('msg2'), 'Please type the 6 numbers from the email.', 'bad');
+    $('verify').disabled = true; show($('msg2'), 'Checking...');
+    call({ action: 'verify_code', email: currentEmail, code: code }).then(function (res) {
+      if (res.ok && res.pass && res.redirect) {
+        show($('msg2'), 'Done! Taking you to the course...', 'good');
+        try { localStorage.setItem('course_pass', res.pass); } catch (err) {}
+        // The pass travels in the #hash, which browsers never send to any server.
+        window.location.href = res.redirect.split('#')[0] + '#pass=' + encodeURIComponent(res.pass);
+        return;
+      }
+      var t = MESSAGES[res.error] || 'Something went wrong. Please try again.';
+      if (res.error === 'wrong_code' && res.tries_left) t += ' ' + res.tries_left + (res.tries_left === 1 ? ' try' : ' tries') + ' left.';
+      show($('msg2'), t, 'bad');
+      $('verify').disabled = false;
+    }).catch(function () {
+      show($('msg2'), MESSAGES.network, 'bad'); $('verify').disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

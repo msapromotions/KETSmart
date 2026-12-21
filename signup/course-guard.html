@@ -1,0 +1,54 @@
+<!--
+  Paste this near the top of the <body> of every course page.
+  It checks the visitor's access pass with your Apps Script, and sends them
+  to the sign-up page if they have none, or it is not valid.
+
+  IMPORTANT: this only hides the page in the browser. Anyone who views the
+  page source can still read the content. See "Weaknesses" in README.md.
+-->
+<style>html.pass-checking body { visibility: hidden; }</style>
+<script>
+(function () {
+  // ======== EDIT THESE TWO LINES ========
+  var WEB_APP_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';           // same /exec URL as the sign-up page
+  var SIGNUP_PAGE = 'https://example.com/signup.html';       // where your sign-up page lives
+  // ======================================
+
+  document.documentElement.className += ' pass-checking';
+
+  // 1. Pick up a new pass from the link (#pass=...), then remove it from the address bar.
+  var m = /[#&]pass=([^&]+)/.exec(location.hash);
+  if (m) {
+    try { localStorage.setItem('course_pass', decodeURIComponent(m[1])); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  var pass = '';
+  try { pass = localStorage.getItem('course_pass') || ''; } catch (e) {}
+  function leave() { location.replace(SIGNUP_PAGE); }
+  if (!pass) return leave();
+
+  // 2. Ask the script if the pass is genuine and still valid (checked at most once an hour).
+  var checkedAt = Number(sessionStorage.getItem('course_pass_ok') || 0);
+  if (Date.now() - checkedAt < 3600000) {
+    document.documentElement.className = document.documentElement.className.replace(' pass-checking', '');
+    return;
+  }
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'check_pass', pass: pass })
+  }).then(function (r) { return r.json(); }).then(function (res) {
+    if (res.ok && res.valid) {
+      sessionStorage.setItem('course_pass_ok', String(Date.now()));
+      document.documentElement.className = document.documentElement.className.replace(' pass-checking', '');
+    } else {
+      try { localStorage.removeItem('course_pass'); } catch (e) {}
+      leave();
+    }
+  }).catch(function () {
+    // Network problem: show the page rather than lock out a real student.
+    document.documentElement.className = document.documentElement.className.replace(' pass-checking', '');
+  });
+})();
+</script>
